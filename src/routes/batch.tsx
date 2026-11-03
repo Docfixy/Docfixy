@@ -7,7 +7,7 @@ import { compressPdf, formatBytes, STANDARD, STRONG } from "@/lib/compress";
 import { meta } from "@/components/Site";
 
 export const Route = createFileRoute("/batch")({
-  head: () => ({ meta: meta("Batch PDF Compression — ShrinkPDF", "Batch-compress PDFs (3 free, 10 with Premium), compress them all in your browser and download everything as one ZIP.") }),
+  head: () => ({ meta: meta("Batch PDF Compression — ShrinkPDF", "Batch-compress PDFs (3 free, 20 with Premium), compress them all in your browser and download everything as one ZIP.") }),
   component: Batch,
 });
 
