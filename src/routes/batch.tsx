@@ -105,7 +105,7 @@ function Batch() {
         <div className="mb-5 flex flex-wrap items-center gap-2">
           {(["best", "balanced", "smallest", "target"] as const).map((k) => (
             <button key={k} disabled={running} onClick={() => setMode(k)}
-              className={`rounded-lg border px-3 py-2 text-sm font-medium capitalize ${mode === k ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent"}`}>
+              className={`rounded-lg border px-3 py-2 text-sm font-medium ${mode === k ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent"}`}>
               {k === "target" ? "Target size" : LEVEL_LABEL[k]}
             </button>
           ))}

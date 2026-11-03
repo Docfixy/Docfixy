@@ -361,6 +361,6 @@ export function judgeIntegrity(a: PdfFacts, b: PdfFacts): Check[] {
     a.formFields === 0
       ? { key: "forms", ok: null, label: "No fillable form fields" }
       : { key: "forms", ok: b.formFields >= a.formFields, label: b.formFields >= a.formFields ? `All ${a.formFields} form fields still fillable` : `${b.formFields} of ${a.formFields} form fields kept` },
-    { key: "order", ok: sameOrder, label: sameOrder ? `All ${a.pages} pages, in the original order` : `Page count or order changed (${a.pages} → ${b.pages})` },
+    { key: "order", ok: sameOrder, label: sameOrder ? a.pages === 1 ? "Page kept intact" : `All ${a.pages} pages, in the original order` : `Page count or order changed (${a.pages} → ${b.pages})` },
   ];
 }
