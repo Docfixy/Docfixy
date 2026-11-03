@@ -59,9 +59,10 @@
   --color-tint-blue: var(--tint-blue);
   --color-tint-amber: var(--tint-amber);
   --color-tint-amber-foreground: var(--tint-amber-foreground);
-  --font-display: "Figtree", sans-serif;
-  --font-sans: "Figtree", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Geist", sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -175,7 +176,9 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-feature-settings: "ss01", "cv11";
+    font-feature-settings: "ss01";
+    background-image: radial-gradient(70rem 40rem at 100% -10%, var(--glow-slate), transparent 60%), radial-gradient(50rem 36rem at -10% 0%, var(--glow-mint), transparent 60%);
+    background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
   }
   ::selection { background: color-mix(in oklab, var(--primary) 20%, transparent); }
@@ -183,8 +186,15 @@
 
 @utility hero-glow {
   background:
-    radial-gradient(40rem 26rem at 30% 10%, var(--glow-mint), transparent 70%),
-    radial-gradient(44rem 30rem at 72% 25%, var(--glow-slate), transparent 70%);
+    radial-gradient(34rem 22rem at 18% 18%, var(--glow-mint), transparent 70%),
+    radial-gradient(40rem 28rem at 78% 30%, var(--glow-slate), transparent 70%),
+    radial-gradient(26rem 18rem at 55% 70%, oklch(0.9 0.06 290 / 0.35), transparent 70%);
+  filter: saturate(115%);
+}
+@utility grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  opacity: 0.06;
+  mix-blend-mode: multiply;
 }
 @utility glass-card {
   background: var(--glass);
