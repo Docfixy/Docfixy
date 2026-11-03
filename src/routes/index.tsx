@@ -19,18 +19,18 @@ function Index() {
         <div>
           <p className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
             <span className="relative flex h-2 w-2"><span className="absolute inset-0 animate-ping rounded-full bg-success/60" /><span className="relative h-2 w-2 rounded-full bg-success" /></span>
-            Runs on your device · nothing uploaded
+            Private by design — files never leave your device
           </p>
-          <h1 className="text-[2.75rem] font-semibold leading-[0.98] tracking-[-0.045em] sm:text-7xl">
-            Fit any<br /><span className="font-serif text-[1.08em] font-normal italic tracking-[-0.02em] text-primary">upload limit.</span>
+          <h1 className="text-[2.6rem] font-bold leading-[1.05] tracking-[-0.035em] sm:text-6xl">
+            Compress your PDF to <span className="text-primary">the exact size</span> you need.
           </h1>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
-            Pick the size the portal asks for. ShrinkPDF gets your file under it — and tells you honestly when it can't stay readable.
+            Choose 1, 2, 5 or 10 MB and get a sharp, readable file that meets the limit — processed privately in your browser.
           </p>
           <dl className="mt-10 grid max-w-md grid-cols-3 divide-x border-y py-4">
-            {([["0 bytes", "sent to a server"], ["2 · 5 · 10", "MB portal presets"], ["ATS", "text stays selectable"]] as const).map(([v, l]) => (
+            {([["100% private", "Nothing is uploaded"], ["Exact targets", "1 to 10 MB or custom"], ["Text preserved", "Stays selectable"]] as const).map(([v, l]) => (
               <div key={l} className="px-4 first:pl-0">
-                <dt className="font-mono text-base font-medium tracking-tight">{v}</dt>
+                <dt className="text-sm font-semibold tracking-tight">{v}</dt>
                 <dd className="mt-0.5 text-xs text-muted-foreground">{l}</dd>
               </div>
             ))}
@@ -43,7 +43,7 @@ function Index() {
       </section>
 
       <section className="mx-auto mt-20 max-w-6xl px-5">
-        <SectionLabel n="01" title="Made for strict upload portals" />
+        <SectionLabel n="01" title="Built for real-world uploads" />
         <div className="grid gap-4 sm:grid-cols-3">
         {([[Briefcase, "Job applications", "Resumes & cover letters", "bg-tint-blue text-primary"], [Landmark, "Government forms", "IRS, visas & benefits", "bg-tint-mint text-tint-mint-foreground"], [GraduationCap, "School submissions", "Assignments & transcripts", "bg-tint-amber text-tint-amber-foreground"]] as const).map(([I, t, d, tint]) => (
           <div key={t} className="glass-card lift flex items-center gap-4 rounded-2xl px-5 py-4">

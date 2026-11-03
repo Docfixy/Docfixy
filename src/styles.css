@@ -59,10 +59,10 @@
   --color-tint-blue: var(--tint-blue);
   --color-tint-amber: var(--tint-amber);
   --color-tint-amber-foreground: var(--tint-amber-foreground);
-  --font-display: "Geist", sans-serif;
+  --font-display: "Plus Jakarta Sans", sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
-  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Plus Jakarta Sans", ui-sans-serif, sans-serif;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -176,7 +176,7 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-feature-settings: "ss01";
+    font-feature-settings: "tnum";
     background-image: radial-gradient(70rem 40rem at 100% -10%, var(--glow-slate), transparent 60%), radial-gradient(50rem 36rem at -10% 0%, var(--glow-mint), transparent 60%);
     background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
