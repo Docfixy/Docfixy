@@ -129,9 +129,9 @@ async function recompressImages(data: ArrayBuffer, p: Preset): Promise<Uint8Arra
     if (d.get(PDFName.of("Subtype"))?.toString() !== "/Image") continue;
     const filter = d.get(PDFName.of("Filter"))?.toString();
     const cs = d.get(PDFName.of("ColorSpace"))?.toString();
-    const w = (d.get(PDFName.of("Width")) as InstanceType<typeof PDFNumber>)?.asNumber?.() ?? 0;
-    const h = (d.get(PDFName.of("Height")) as InstanceType<typeof PDFNumber>)?.asNumber?.() ?? 0;
-    const bpc = (d.get(PDFName.of("BitsPerComponent")) as InstanceType<typeof PDFNumber>)?.asNumber?.() ?? 8;
+    const w = (d.get(PDFName.of("Width")) as unknown as { asNumber?: () => number })?.asNumber?.() ?? 0;
+    const h = (d.get(PDFName.of("Height")) as unknown as { asNumber?: () => number })?.asNumber?.() ?? 0;
+    const bpc = (d.get(PDFName.of("BitsPerComponent")) as unknown as { asNumber?: () => number })?.asNumber?.() ?? 8;
     if (w * h < 250_000 || obj.contents.length < 60_000 || d.get(PDFName.of("ImageMask")) || d.get(PDFName.of("DecodeParms")) || bpc !== 8) continue;
     let bmp: ImageBitmap | null = null;
     try {
