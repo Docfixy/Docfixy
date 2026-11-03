@@ -23,7 +23,7 @@ function Index() {
       <section className="mx-auto max-w-2xl px-5"><Compressor /></section>
 
       <section className="mx-auto mt-16 grid max-w-4xl gap-4 px-5 sm:grid-cols-3">
-        {([[Briefcase, "Job applications", "Resumes under portal limits", "bg-tint-blue text-primary"], [Landmark, "Government forms", "IRS, visas & benefits", "bg-tint-mint text-tint-mint-foreground"], [GraduationCap, "School submissions", "Assignments & transcripts", "bg-tint-amber text-tint-amber-foreground"]] as const).map(([I, t, d, tint]) => (
+        {([[Briefcase, "Job applications", "Resumes & cover letters", "bg-tint-blue text-primary"], [Landmark, "Government forms", "IRS, visas & benefits", "bg-tint-mint text-tint-mint-foreground"], [GraduationCap, "School submissions", "Assignments & transcripts", "bg-tint-amber text-tint-amber-foreground"]] as const).map(([I, t, d, tint]) => (
           <div key={t} className="glass-card lift flex items-center gap-4 rounded-2xl px-5 py-4">
             <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${tint}`}><I className="h-5 w-5" /></span>
             <span><span className="block font-semibold tracking-tight">{t}</span><span className="block text-sm text-muted-foreground">{d}</span></span>
