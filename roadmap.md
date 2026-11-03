@@ -9,3 +9,6 @@
 - [ ] Day Pass entitlements on accounts, auto-expiry, countdown on account page
 - [ ] "Expiring soon" notice with Renew / Switch to monthly
 - [ ] Signed-out free limit enforced per device + IP (server-side counts only, no PDFs)
+- [ ] Google Drive + Dropbox import/export (waiting on approach choice)
+- [ ] Resend emails: Day Pass 2h-left alert, receipts (needs payments + accounts)
+- [ ] Batch "email me the ZIP" (conflicts with on-device privacy — awaiting decision)
