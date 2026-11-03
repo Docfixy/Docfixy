@@ -189,6 +189,13 @@ export function Compressor() {
                 <Stat label="Saved" value={`${Math.round((1 - result.size / file.size) * 100)}%`} />
               </div>
               {result.hitTarget && <p className="text-center text-sm font-medium text-success">✓ Under {targetMb} MB</p>}
+              {result.note && (
+                <p className="rounded-xl bg-accent p-3 text-center text-sm">
+                  {result.note === "lossless" && "Already well optimized — we tidied its internal structure for a smaller file with zero quality loss."}
+                  {result.note === "already-optimized" && "This PDF is already as small as it can be without losing quality. Your file is ready to download as-is."}
+                  {result.note === "best-effort" && `We couldn't reach ${targetMb} MB while keeping it readable, so here's the smallest readable version instead.`}
+                </p>
+              )}
               <QualityPreview original={file} compressed={result.bytes} />
               <a href={url} download={file.name.replace(/\.pdf$/i, "") + "-compressed.pdf"}
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground hover:bg-primary/90">
