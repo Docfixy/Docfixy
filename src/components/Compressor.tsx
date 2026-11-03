@@ -159,7 +159,6 @@ export function Compressor() {
                       </label>
                     )}
                   </div>
-                  </div>
                 </div>
               )}
               {mode === "target" && file && !estimates && <p className="text-xs text-muted-foreground">Checking whether this size is realistic…</p>}
