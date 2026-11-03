@@ -25,7 +25,7 @@ export function Steps() {
 
 export function Plans() {
   const free = ["3 compressions per day", "Up to 20 MB per PDF", "Target-size compression", "No account needed"];
-  const pro = ["Up to 200 MB per PDF", "Batch compression", "Strong & custom settings", "Higher usage limits (fair use)", "Priority processing", "No ads"];
+  const pro = ["Up to 200 MB per PDF", "Batch compression", "Smallest-file & custom settings", "Higher usage limits (fair use)", "Priority processing", "No ads"];
   return (
     <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
       <div className="rounded-2xl border bg-card p-8">
