@@ -118,7 +118,7 @@ export async function renderPreview(data: ArrayBuffer | Uint8Array, pageNo: numb
   await page.render({ canvasContext: ctx, viewport: vp, canvas }).promise;
   const url = canvas.toDataURL("image/png");
   const pages = doc.numPages;
-  await doc.destroy?.();
+  await doc.cleanup?.();
   return { url, pages };
 }
 
@@ -163,7 +163,7 @@ export async function estimateSizes(file: File): Promise<number[]> {
     }
     out.push((total / samples.length) * doc.numPages + 2000);
   }
-  await doc.destroy?.();
+  await doc.cleanup?.();
   void PDFDocument;
   return out;
 }

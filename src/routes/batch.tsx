@@ -11,7 +11,7 @@ export const Route = createFileRoute("/batch")({
 
 const MB = 1024 * 1024;
 const MAX_FILES = 10;
-type Item = { id: string; file: File; status: "queued" | "working" | "done" | "failed"; progress: number; out?: Uint8Array; note?: string };
+type Item = { id: string; file: File; status: "queued" | "working" | "done" | "failed"; progress: number; out?: Uint8Array; note?: string | undefined };
 type Mode = "target" | "standard" | "strong";
 
 function Batch() {
