@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 export function Header() {
   return (
-    <header className="border-b bg-background/90 backdrop-blur">
+    <header className="sticky top-0 z-20 border-b bg-card/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
         <Link to="/" className="flex items-center gap-2 font-display text-xl font-bold">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground"><Minimize2 className="h-4 w-4" /></span>
@@ -23,7 +23,7 @@ export function Header() {
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t">
+    <footer className="mt-24 border-t bg-card">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:justify-between">
         <p>© {new Date().getFullYear()} ShrinkPDF. Files are processed on your device.</p>
         <div className="flex gap-5">

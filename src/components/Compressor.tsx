@@ -69,7 +69,7 @@ export function Compressor() {
           onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
           onDragLeave={() => setDrag(false)}
           onDrop={(e) => { e.preventDefault(); setDrag(false); pick(e.dataTransfer.files[0]); }}
-          className={`flex w-full flex-col items-center gap-3 rounded-xl border-2 border-dashed px-6 py-14 transition-colors ${drag ? "border-primary bg-accent" : "border-border hover:border-primary hover:bg-accent/50"}`}
+          className={`flex w-full flex-col items-center gap-3 rounded-xl border-2 border-dashed px-6 py-14 transition-colors ${drag ? "border-primary bg-accent" : "border-primary/40 bg-accent/60 hover:border-primary hover:bg-accent"}`}
         >
           <UploadCloud className="h-12 w-12 text-primary" />
           <span className="text-lg font-semibold">Drop your PDF here or click to choose</span>

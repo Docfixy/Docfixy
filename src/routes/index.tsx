@@ -14,7 +14,7 @@ function Index() {
     <main>
       <section className="mx-auto max-w-3xl px-5 pt-14 pb-10 text-center sm:pt-20">
         <p className="mb-4 inline-block rounded-full bg-accent px-3 py-1 text-sm font-medium text-primary">Private · works in your browser</p>
-        <h1 className="font-display text-4xl font-bold leading-tight sm:text-6xl">Make Your PDF Smaller. Keep It Clear.</h1>
+        <h1 className="font-display text-4xl font-light tracking-tight sm:text-6xl">Make Your PDF Smaller. Keep It Clear.</h1>
         <p className="mx-auto mt-5 max-w-xl text-lg text-muted-foreground">
           Got a 12 MB file and a 2 MB upload limit? Choose the size you need and get a PDF that fits — for applications, schools and online forms.
         </p>
@@ -23,7 +23,7 @@ function Index() {
 
       <section className="mx-auto mt-16 grid max-w-4xl gap-4 px-5 sm:grid-cols-3">
         {([[Briefcase, "Job applications"], [GraduationCap, "School submissions"], [Landmark, "Government forms"]] as const).map(([I, t]) => (
-          <div key={t} className="flex items-center gap-3 rounded-xl bg-muted px-4 py-3 font-medium"><I className="h-5 w-5 text-primary" />{t}</div>
+          <div key={t} className="flex items-center gap-3 rounded-2xl border bg-card px-5 py-4 font-medium shadow-[var(--shadow-card)]"><I className="h-5 w-5 text-primary" />{t}</div>
         ))}
       </section>
 
