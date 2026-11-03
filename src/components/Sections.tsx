@@ -1,0 +1,68 @@
+import { Link } from "@tanstack/react-router";
+import { Check, Upload, SlidersHorizontal, Download } from "lucide-react";
+
+export function Steps() {
+  const s = [
+    [Upload, "Choose your PDF", "Drag it in or tap to select. It stays on your device."],
+    [SlidersHorizontal, "Pick a target size", "Under 10, 5, 2 or 1 MB — or set your own limit."],
+    [Download, "Download", "See exactly how much you saved, then download."],
+  ] as const;
+  return (
+    <div className="grid gap-6 sm:grid-cols-3">
+      {s.map(([Icon, t, d], i) => (
+        <div key={t} className="rounded-2xl bg-card p-7 text-center shadow-[var(--shadow-card)]">
+          <div className="mb-4 flex flex-col items-center gap-3">
+            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-accent text-primary"><Icon className="h-5 w-5" /></span>
+            <span className="text-sm font-semibold text-muted-foreground">Step {i + 1}</span>
+          </div>
+          <h3 className="text-lg font-semibold">{t}</h3>
+          <p className="mt-1 text-muted-foreground">{d}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function Plans() {
+  const free = ["3 compressions per day", "Up to 20 MB per PDF", "Target-size compression", "No account needed"];
+  const pro = ["Up to 200 MB per PDF", "Batch compression", "Strong & custom settings", "Higher usage limits (fair use)", "Priority processing", "No ads"];
+  return (
+    <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
+      <div className="rounded-2xl border bg-card p-8">
+        <h3 className="text-lg font-semibold">Free</h3>
+        <p className="mt-2 font-display text-4xl font-bold">$0</p>
+        <ul className="mt-6 space-y-3">{free.map((f) => <li key={f} className="flex gap-2"><Check className="h-5 w-5 text-primary" />{f}</li>)}</ul>
+        <Link to="/" className="mt-8 block rounded-xl border py-3 text-center font-semibold hover:bg-accent">Start compressing</Link>
+      </div>
+      <div className="relative rounded-2xl border-2 border-primary bg-card p-8 shadow-[var(--shadow-card)]">
+        <span className="absolute -top-3 right-6 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">Premium</span>
+        <h3 className="text-lg font-semibold">Premium</h3>
+        <p className="mt-2 font-display text-4xl font-bold">$5.99<span className="text-base font-normal text-muted-foreground">/month</span></p>
+        <ul className="mt-6 space-y-3">{pro.map((f) => <li key={f} className="flex gap-2"><Check className="h-5 w-5 text-primary" />{f}</li>)}</ul>
+        <button disabled className="mt-8 w-full rounded-xl bg-primary py-3 font-semibold text-primary-foreground opacity-70">Coming soon</button>
+      </div>
+    </div>
+  );
+}
+
+export const FAQS: [string, string][] = [
+  ["Is my PDF uploaded to your servers?", "No. Your PDF is read and compressed entirely inside your browser. It never leaves your device."],
+  ["Can you guarantee my file will reach the target size?", "No, and we won't pretend to. If a PDF can't reach your target while staying readable, we tell you and show the smallest readable size we could reach."],
+  ["Why didn't my PDF shrink much?", "Some PDFs — especially already-compressed scans or text-only documents — are already small for their content. In that case we let you know instead of giving you a worse file."],
+  ["Will the text still be selectable?", "Compression rebuilds each page as an optimized image, so text may no longer be selectable or searchable. Page layout and orientation are preserved."],
+  ["How many free compressions do I get?", "Three successful compressions per day, up to 20 MB each. No account needed."],
+  ["What does Premium include?", "Files up to 200 MB, batch compression, advanced settings and higher limits for $5.99/month. Cancel anytime."],
+];
+
+export function Faq() {
+  return (
+    <div className="mx-auto max-w-3xl divide-y rounded-2xl border bg-card">
+      {FAQS.map(([q, a]) => (
+        <details key={q} className="group p-5">
+          <summary className="cursor-pointer list-none font-semibold marker:hidden">{q}</summary>
+          <p className="mt-2 text-muted-foreground">{a}</p>
+        </details>
+      ))}
+    </div>
+  );
+}
