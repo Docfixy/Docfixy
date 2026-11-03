@@ -1,0 +1,196 @@
+import { useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { FileText, UploadCloud, Download, Lock, AlertTriangle, X } from "lucide-react";
+import { compressPdf, formatBytes, STANDARD, STRONG, getUsage, addUsage, FREE_DAILY, type Result } from "@/lib/compress";
+
+const MB = 1024 * 1024;
+const FREE_MAX = 20 * MB;
+const TARGETS = [10, 5, 2, 1];
+type Mode = "standard" | "strong" | "target";
+
+export function Compressor() {
+  const [file, setFile] = useState<File | null>(null);
+  const [error, setError] = useState("");
+  const [mode, setMode] = useState<Mode>("target");
+  const [target, setTarget] = useState<number | "custom">(2);
+  const [custom, setCustom] = useState("3");
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState({ f: 0, label: "" });
+  const [result, setResult] = useState<Result | null>(null);
+  const [url, setUrl] = useState("");
+  const [used, setUsed] = useState(0);
+  const [drag, setDrag] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => setUsed(getUsage()), []);
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+
+  function pick(f?: File) {
+    setResult(null); setError("");
+    if (!f) return;
+    if (f.type !== "application/pdf" && !f.name.toLowerCase().endsWith(".pdf")) return setError("Please choose a PDF file.");
+    if (f.size > FREE_MAX) return setError("Free plan supports PDFs up to 20 MB. Premium allows up to 200 MB.");
+    setFile(f);
+  }
+
+  const targetMb = target === "custom" ? parseFloat(custom) : target;
+  const limitReached = used >= FREE_DAILY;
+
+  async function run() {
+    if (!file) return;
+    if (mode === "target" && (!targetMb || targetMb <= 0)) return setError("Enter a valid target size.");
+    if (mode === "target" && targetMb * MB >= file.size) return setError(`Your file is already under ${targetMb} MB.`);
+    setBusy(true); setError(""); setResult(null);
+    try {
+      const r = await compressPdf(
+        file,
+        mode === "target" ? { kind: "target", bytes: targetMb * MB } : { kind: "preset", preset: mode === "strong" ? STRONG : STANDARD },
+        (f, label) => setProgress({ f, label }),
+      );
+      setResult(r);
+      if (r.ok) {
+        setUrl(URL.createObjectURL(new Blob([r.bytes as BlobPart], { type: "application/pdf" })));
+        setUsed(addUsage());
+      }
+    } catch (e) {
+      console.error(e);
+      setError("We couldn't process this PDF. It may be encrypted or damaged. Nothing was compressed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-8">
+      {!file ? (
+        <button
+          type="button"
+          onClick={() => input.current?.click()}
+          onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+          onDragLeave={() => setDrag(false)}
+          onDrop={(e) => { e.preventDefault(); setDrag(false); pick(e.dataTransfer.files[0]); }}
+          className={`flex w-full flex-col items-center gap-3 rounded-xl border-2 border-dashed px-6 py-14 transition-colors ${drag ? "border-primary bg-accent" : "border-border hover:border-primary hover:bg-accent/50"}`}
+        >
+          <UploadCloud className="h-12 w-12 text-primary" />
+          <span className="text-lg font-semibold">Drop your PDF here or click to choose</span>
+          <span className="text-sm text-muted-foreground">PDF only · up to 20 MB free</span>
+        </button>
+      ) : (
+        <div className="space-y-6">
+          <div className="flex items-center gap-3 rounded-xl bg-muted p-4">
+            <FileText className="h-8 w-8 shrink-0 text-primary" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-medium">{file.name}</p>
+              <p className="text-sm text-muted-foreground">Original size: {formatBytes(file.size)}</p>
+            </div>
+            {!busy && (
+              <button aria-label="Remove file" onClick={() => { setFile(null); setResult(null); }} className="rounded-md p-1 hover:bg-background">
+                <X className="h-5 w-5" />
+              </button>
+            )}
+          </div>
+
+          {!result?.ok && (
+            <>
+              <div>
+                <p className="mb-2 text-sm font-semibold">Compression</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {([["target", "Target size"], ["standard", "Standard"], ["strong", "Strong"]] as const).map(([k, l]) => (
+                    <button key={k} disabled={busy} onClick={() => setMode(k)}
+                      className={`rounded-lg border px-3 py-2.5 text-sm font-medium ${mode === k ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent"}`}>
+                      {l}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {mode === "target" && (
+                <div>
+                  <p className="mb-2 text-sm font-semibold">Make it smaller than</p>
+                  <div className="flex flex-wrap gap-2">
+                    {TARGETS.map((t) => (
+                      <button key={t} disabled={busy} onClick={() => setTarget(t)}
+                        className={`rounded-full border px-4 py-1.5 text-sm ${target === t ? "border-primary bg-accent font-semibold text-primary" : "hover:bg-accent"}`}>
+                        Under {t} MB
+                      </button>
+                    ))}
+                    <button disabled={busy} onClick={() => setTarget("custom")}
+                      className={`rounded-full border px-4 py-1.5 text-sm ${target === "custom" ? "border-primary bg-accent font-semibold text-primary" : "hover:bg-accent"}`}>
+                      Custom
+                    </button>
+                    {target === "custom" && (
+                      <label className="flex items-center gap-1 text-sm">
+                        <input type="number" min="0.1" step="0.1" value={custom} onChange={(e) => setCustom(e.target.value)}
+                          className="w-20 rounded-md border bg-background px-2 py-1.5" /> MB
+                      </label>
+                    )}
+                  </div>
+                </div>
+              )}
+              {busy ? (
+                <div>
+                  <div className="h-3 overflow-hidden rounded-full bg-muted">
+                    <div className="h-full bg-primary transition-all" style={{ width: `${Math.round(progress.f * 100)}%` }} />
+                  </div>
+                  <p className="mt-2 text-sm text-muted-foreground">{progress.label}… {Math.round(progress.f * 100)}%</p>
+                </div>
+              ) : limitReached ? (
+                <div className="rounded-xl bg-accent p-4 text-sm">
+                  You've used your {FREE_DAILY} free compressions for today.{" "}
+                  <Link to="/pricing" className="font-semibold text-primary underline">Upgrade to Premium</Link> or come back tomorrow.
+                </div>
+              ) : (
+                <button onClick={run} className="w-full rounded-xl bg-primary py-3.5 text-base font-semibold text-primary-foreground hover:bg-primary/90">
+                  Compress PDF
+                </button>
+              )}
+            </>
+          )}
+
+          {result && !result.ok && (
+            <div className="flex gap-3 rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm">
+              <AlertTriangle className="h-5 w-5 shrink-0 text-warning" />
+              <p>
+                {result.reason === "no-gain"
+                  ? "This PDF is already well optimized and can't be reduced further without hurting readability. Your original file is fine to use."
+                  : `We couldn't get this PDF under ${targetMb} MB while keeping it readable${result.bestSize ? ` (the smallest readable version was ${formatBytes(result.bestSize)})` : ""}. Try a larger target, or split the document.`}
+              </p>
+            </div>
+          )}
+
+          {result?.ok && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <Stat label="Original" value={formatBytes(file.size)} />
+                <Stat label="Compressed" value={formatBytes(result.size)} highlight />
+                <Stat label="Saved" value={`${Math.round((1 - result.size / file.size) * 100)}%`} />
+              </div>
+              {result.hitTarget && <p className="text-center text-sm font-medium text-success">✓ Under {targetMb} MB</p>}
+              <a href={url} download={file.name.replace(/\.pdf$/i, "") + "-compressed.pdf"}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground hover:bg-primary/90">
+                <Download className="h-5 w-5" /> Download compressed PDF
+              </a>
+              <button onClick={() => { setFile(null); setResult(null); }} className="w-full text-sm text-muted-foreground hover:text-foreground">
+                Compress another file
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+      {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1"><Lock className="h-3.5 w-3.5" /> Your PDF never leaves your device</span>
+        <span>{Math.min(used, FREE_DAILY)} of {FREE_DAILY} free compressions used today</span>
+      </div>
+      <input ref={input} type="file" accept="application/pdf,.pdf" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
+    </div>
+  );
+}
+
+function Stat({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
+  return (
+    <div className={`rounded-xl p-3 ${highlight ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
+      <p className="text-xs opacity-80">{label}</p>
+      <p className="text-lg font-bold">{value}</p>
+    </div>
+  );
+}
