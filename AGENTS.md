@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - PDF compression runs fully in the browser (src/lib/compress.ts, pdfjs + pdf-lib, loaded dynamically); PDFs must never be sent to the server — privacy is the product's promise.
+- Google Drive/Dropbox use browser-only pickers (src/lib/cloud.ts) with publishable VITE_ keys; files go cloud↔device directly, never via our server (privacy promise).
