@@ -12,6 +12,7 @@ export function Header() {
         </Link>
         <nav className="flex items-center gap-4 text-sm font-medium sm:gap-6">
           <Link to="/how-it-works" className="hidden hover:text-primary sm:inline">How It Works</Link>
+          <Link to="/batch" className="hover:text-primary">Batch</Link>
           <Link to="/pricing" className="hover:text-primary">Pricing</Link>
           <Link to="/faq" className="hover:text-primary">FAQ</Link>
           <Link to="/pricing" className="rounded-lg border px-3 py-1.5 hover:bg-accent">Sign In</Link>

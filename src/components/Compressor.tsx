@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { FileText, UploadCloud, Download, Lock, AlertTriangle, X } from "lucide-react";
-import { compressPdf, formatBytes, STANDARD, STRONG, getUsage, addUsage, FREE_DAILY, type Result } from "@/lib/compress";
+import { compressPdf, formatBytes, STANDARD, STRONG, getUsage, addUsage, FREE_DAILY, estimateSizes, judgeFeasibility, type Result } from "@/lib/compress";
+import { QualityPreview } from "@/components/QualityPreview";
 
 const MB = 1024 * 1024;
 const FREE_MAX = 20 * MB;
@@ -21,6 +22,7 @@ export function Compressor() {
   const [used, setUsed] = useState(0);
   const [drag, setDrag] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const [estimates, setEstimates] = useState<number[] | null>(null);
 
   useEffect(() => setUsed(getUsage()), []);
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
@@ -35,6 +37,15 @@ export function Compressor() {
 
   const targetMb = target === "custom" ? parseFloat(custom) : target;
   const limitReached = used >= FREE_DAILY;
+
+  useEffect(() => {
+    setEstimates(null);
+    if (!file) return;
+    let live = true;
+    estimateSizes(file).then((e) => live && setEstimates(e)).catch(() => {});
+    return () => { live = false; };
+  }, [file]);
+  const feas = mode === "target" && estimates && targetMb > 0 && targetMb * MB < (file?.size ?? 0) ? judgeFeasibility(estimates, targetMb * MB) : null;
 
   async function run() {
     if (!file) return;
@@ -126,6 +137,19 @@ export function Compressor() {
                   </div>
                 </div>
               )}
+              {mode === "target" && file && !estimates && <p className="text-xs text-muted-foreground">Checking whether this size is realistic…</p>}
+              {feas && feas.level !== "ok" && (
+                <div className="flex gap-3 rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm">
+                  <AlertTriangle className="h-5 w-5 shrink-0 text-warning" />
+                  <p>
+                    {feas.level === "heavy"
+                      ? `Target requires heavy downsampling (~${feas.quality}% quality)`
+                      : `This PDF likely can't get under ${targetMb} MB while staying readable (smallest estimate ≈ ${formatBytes(feas.minBytes)})`}
+                    {feas.suggest && feas.suggest !== targetMb ? <> — recommend{" "}
+                      <button className="font-semibold text-primary underline" onClick={() => setTarget(feas.suggest!)}>Under {feas.suggest} MB</button> instead.</> : "."}
+                  </p>
+                </div>
+              )}
               {busy ? (
                 <div>
                   <div className="h-3 overflow-hidden rounded-full bg-muted">
@@ -165,6 +189,7 @@ export function Compressor() {
                 <Stat label="Saved" value={`${Math.round((1 - result.size / file.size) * 100)}%`} />
               </div>
               {result.hitTarget && <p className="text-center text-sm font-medium text-success">✓ Under {targetMb} MB</p>}
+              <QualityPreview original={file} compressed={result.bytes} />
               <a href={url} download={file.name.replace(/\.pdf$/i, "") + "-compressed.pdf"}
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground hover:bg-primary/90">
                 <Download className="h-5 w-5" /> Download compressed PDF
