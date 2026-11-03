@@ -117,6 +117,56 @@ async function lossless(data: ArrayBuffer, original: number, forms = false): Pro
   return { ok: true, bytes, size: bytes.length, hitTarget: null, note: forms ? "forms-kept" : "already-optimized" };
 }
 
+// Keep the PDF structure (forms, links, bookmarks) and only re-encode large embedded photos as JPEG.
+async function recompressImages(data: ArrayBuffer, p: Preset): Promise<Uint8Array | null> {
+  const { PDFDocument, PDFName, PDFRawStream, PDFNumber } = await import("pdf-lib");
+  const doc = await PDFDocument.load(data.slice(0), { ignoreEncryption: true });
+  const maxSide = Math.round(1100 * p.scale);
+  let changed = 0;
+  for (const [ref, obj] of doc.context.enumerateIndirectObjects()) {
+    if (!(obj instanceof PDFRawStream)) continue;
+    const d = obj.dict;
+    if (d.get(PDFName.of("Subtype"))?.toString() !== "/Image") continue;
+    const filter = d.get(PDFName.of("Filter"))?.toString();
+    const cs = d.get(PDFName.of("ColorSpace"))?.toString();
+    const w = (d.get(PDFName.of("Width")) as InstanceType<typeof PDFNumber>)?.asNumber?.() ?? 0;
+    const h = (d.get(PDFName.of("Height")) as InstanceType<typeof PDFNumber>)?.asNumber?.() ?? 0;
+    const bpc = (d.get(PDFName.of("BitsPerComponent")) as InstanceType<typeof PDFNumber>)?.asNumber?.() ?? 8;
+    if (w * h < 250_000 || obj.contents.length < 60_000 || d.get(PDFName.of("ImageMask")) || d.get(PDFName.of("DecodeParms")) || bpc !== 8) continue;
+    let bmp: ImageBitmap | null = null;
+    try {
+      if (filter === "/DCTDecode" && (cs === "/DeviceRGB" || cs === "/DeviceGray")) {
+        bmp = await createImageBitmap(new Blob([obj.contents as BlobPart], { type: "image/jpeg" }));
+      } else if (filter === "/FlateDecode" && (cs === "/DeviceRGB" || cs === "/DeviceGray")) {
+        const raw = new Uint8Array(await new Response(new Blob([obj.contents as BlobPart]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
+        const ch = cs === "/DeviceRGB" ? 3 : 1;
+        if (raw.length < w * h * ch) continue;
+        const px = new Uint8ClampedArray(w * h * 4);
+        for (let i = 0, j = 0; i < w * h; i++, j += ch) { px[i * 4] = raw[j]!; px[i * 4 + 1] = raw[j + (ch - 1 ? 1 : 0)]!; px[i * 4 + 2] = raw[j + (ch - 1 ? 2 : 0)]!; px[i * 4 + 3] = 255; }
+        bmp = await createImageBitmap(new ImageData(px, w, h));
+      }
+    } catch { bmp = null; }
+    if (!bmp) continue;
+    const k = Math.min(1, maxSide / Math.max(w, h));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+    c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+    const jpg = new Uint8Array(await (await new Promise<Blob>((r) => c.toBlob((b) => r(b!), "image/jpeg", p.quality))).arrayBuffer());
+    c.width = c.height = 0;
+    if (jpg.length >= obj.contents.length) continue;
+    const nd = d.clone(doc.context);
+    nd.set(PDFName.of("Filter"), PDFName.of("DCTDecode"));
+    nd.set(PDFName.of("Width"), PDFNumber.of(Math.round(w * k)));
+    nd.set(PDFName.of("Height"), PDFNumber.of(Math.round(h * k)));
+    nd.set(PDFName.of("ColorSpace"), PDFName.of("DeviceRGB"));
+    nd.set(PDFName.of("Length"), PDFNumber.of(jpg.length));
+    doc.context.assign(ref, PDFRawStream.of(nd, jpg));
+    changed++;
+  }
+  if (!changed) return null;
+  return doc.save({ useObjectStreams: true });
+}
+
 async function formFieldCount(data: ArrayBuffer) {
   try {
     const { PDFDocument } = await import("pdf-lib");
@@ -132,7 +182,18 @@ export async function compressPdf(
 ): Promise<Result> {
   const data = await file.arrayBuffer();
   // Fillable forms would be flattened by re-rendering, so keep them intact with lossless-only compression.
-  if ((await formFieldCount(data)) > 0) return lossless(data, file.size, true);
+  if ((await formFieldCount(data)) > 0) {
+    const preset = mode.kind === "preset" ? mode.preset : BALANCED;
+    try {
+      const bytes = await recompressImages(data, preset);
+      onProgress(1, "Compressing images");
+      if (bytes && bytes.length < file.size) {
+        const hit = mode.kind === "target" ? bytes.length <= mode.bytes : null;
+        return { ok: true, bytes, size: bytes.length, hitTarget: hit, note: "forms-kept" };
+      }
+    } catch { /* fall back to lossless */ }
+    return lossless(data, file.size, true);
+  }
   if (mode.kind === "preset" && mode.preset === BEST) {
     const l = await lossless(data, file.size);
     if (l.ok && l.size <= file.size * 0.85) return l; // big structural win with zero quality change

@@ -218,12 +218,13 @@ export function Compressor() {
                 <Stat label="Compressed" value={formatBytes(result.size)} highlight />
                 <Stat label="Saved" value={`${Math.round((1 - result.size / file.size) * 100)}%`} />
               </div>
+              {result.hitTarget === false && result.note === "forms-kept" && <p className="text-center text-sm text-warning">Couldn't reach {targetMb} MB without breaking the form fields — this is the smallest working version.</p>}
               {result.hitTarget && <p className="text-center text-sm font-medium text-success">✓ Under {targetMb} MB</p>}
               {result.note && (
                 <p className="rounded-xl bg-accent p-3 text-center text-sm">
                   {result.note === "lossless" && "Already well optimized — we tidied its internal structure for a smaller file with zero quality loss."}
                   {result.note === "already-optimized" && "This PDF is already as small as it can be without losing quality. Your file is ready to download as-is."}
-                  {result.note === "forms-kept" && "This PDF has fillable form fields, so we compressed it without re-rendering to keep every field working."}
+                  {result.note === "forms-kept" && "This PDF has fillable form fields, so we only shrank its images and kept every field working."}
                   {result.note === "best-effort" && `We couldn't reach ${targetMb} MB while keeping it readable, so here's the smallest readable version instead.`}
                 </p>
               )}
