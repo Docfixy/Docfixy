@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { FileText, UploadCloud, Download, Lock, AlertTriangle, X } from "lucide-react";
-import { compressPdf, formatBytes, STANDARD, STRONG, getUsage, addUsage, FREE_DAILY, estimateSizes, judgeFeasibility, type Result } from "@/lib/compress";
+import { compressPdf, formatBytes, STANDARD, STRONG, getUsage, addUsage, FREE_DAILY, estimateSizes, judgeFeasibility, selectableTextChars, PORTAL_PRESETS, type Result } from "@/lib/compress";
 import { QualityPreview } from "@/components/QualityPreview";
 
 const MB = 1024 * 1024;
@@ -114,6 +114,20 @@ export function Compressor() {
                   ))}
                 </div>
               </div>
+              <div>
+                <p className="mb-2 text-sm font-semibold">Upload portal presets</p>
+                <div className="flex flex-wrap gap-2">
+                  {PORTAL_PRESETS.map((p) => {
+                    const on = mode === "target" && target === p.mb;
+                    return (
+                      <button key={p.label} disabled={busy} onClick={() => { setMode("target"); setTarget(p.mb); }}
+                        className={`rounded-lg border px-3 py-2 text-sm ${on ? "border-primary bg-accent font-semibold text-primary" : "hover:bg-accent"}`}>
+                        {p.label} <span className="text-muted-foreground">· {p.mb} MB</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
               {mode === "target" && (
                 <div>
                   <p className="mb-2 text-sm font-semibold">Make it smaller than</p>
@@ -196,6 +210,7 @@ export function Compressor() {
                   {result.note === "best-effort" && `We couldn't reach ${targetMb} MB while keeping it readable, so here's the smallest readable version instead.`}
                 </p>
               )}
+              <AtsBadge original={file} compressed={result.bytes} />
               <QualityPreview original={file} compressed={result.bytes} />
               <a href={url} download={file.name.replace(/\.pdf$/i, "") + "-compressed.pdf"}
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground hover:bg-primary/90">
@@ -224,5 +239,27 @@ function Stat({ label, value, highlight }: { label: string; value: string; highl
       <p className="text-xs opacity-80">{label}</p>
       <p className="text-lg font-bold">{value}</p>
     </div>
+  );
+}
+
+function AtsBadge({ original, compressed }: { original: File; compressed: Uint8Array }) {
+  const [s, setS] = useState<{ before: number; after: number } | null>(null);
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      const before = await selectableTextChars(await original.arrayBuffer());
+      const after = await selectableTextChars(compressed);
+      if (live) setS({ before, after });
+    })().catch(() => {});
+    return () => { live = false; };
+  }, [original, compressed]);
+  if (!s) return <p className="text-center text-xs text-muted-foreground">Checking whether text is still selectable…</p>;
+  if (s.before === 0)
+    return <p className="rounded-xl bg-muted p-3 text-center text-sm">No selectable text in the original (likely a scan) — applicant tracking systems may not read it.</p>;
+  const safe = s.after >= s.before * 0.8;
+  return (
+    <p className={`rounded-xl border p-3 text-center text-sm font-medium ${safe ? "border-success/40 bg-success/10 text-success" : "border-warning/40 bg-warning/10"}`}>
+      {safe ? "✓ ATS-safe: text is still selectable and searchable" : "⚠ Some text is no longer selectable — applicant tracking systems may miss it"}
+    </p>
   );
 }

@@ -27,12 +27,18 @@ export function Plans() {
   const free = ["3 compressions per day", "Up to 20 MB per PDF", "Target-size compression", "No account needed"];
   const pro = ["Up to 200 MB per PDF", "Batch compression", "Strong & custom settings", "Higher usage limits (fair use)", "Priority processing", "No ads"];
   return (
-    <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
+    <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
       <div className="rounded-2xl border bg-card p-8">
         <h3 className="text-lg font-semibold">Free</h3>
         <p className="mt-2 font-display text-4xl font-bold">$0</p>
         <ul className="mt-6 space-y-3">{free.map((f) => <li key={f} className="flex gap-2"><Check className="h-5 w-5 text-primary" />{f}</li>)}</ul>
         <Link to="/" className="mt-8 block rounded-xl border py-3 text-center font-semibold hover:bg-accent">Start compressing</Link>
+      </div>
+      <div className="rounded-2xl border bg-card p-8">
+        <h3 className="text-lg font-semibold">24-hour pass</h3>
+        <p className="mt-2 font-display text-4xl font-bold">$1.99<span className="text-base font-normal text-muted-foreground"> once</span></p>
+        <ul className="mt-6 space-y-3">{["All Premium features for 24 hours", "One-time payment", "No subscription to cancel"].map((f) => <li key={f} className="flex gap-2"><Check className="h-5 w-5 text-primary" />{f}</li>)}</ul>
+        <button disabled className="mt-8 w-full rounded-xl border py-3 font-semibold opacity-70">Coming soon</button>
       </div>
       <div className="relative rounded-2xl border-2 border-primary bg-card p-8 shadow-[var(--shadow-card)]">
         <span className="absolute -top-3 right-6 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">Premium</span>
@@ -49,7 +55,7 @@ export const FAQS: [string, string][] = [
   ["Is my PDF uploaded to your servers?", "No. Your PDF is read and compressed entirely inside your browser. It never leaves your device."],
   ["Can you guarantee my file will reach the target size?", "No, and we won't pretend to. If a PDF can't reach your target while staying readable, we tell you and show the smallest readable size we could reach."],
   ["Why didn't my PDF shrink much?", "Some PDFs — especially already-compressed scans or text-only documents — are already small for their content. In that case we let you know instead of giving you a worse file."],
-  ["Will the text still be selectable?", "Compression rebuilds each page as an optimized image, so text may no longer be selectable or searchable. Page layout and orientation are preserved."],
+  ["Will the text still be selectable?", "Yes, in most cases. Each page is rebuilt as an optimized image with a hidden text layer on top, so text stays selectable and searchable for applicant tracking systems. After compressing, we show an ATS-safe check so you can confirm."],
   ["How many free compressions do I get?", "Three successful compressions per day, up to 20 MB each. No account needed."],
   ["What does Premium include?", "Files up to 200 MB, batch compression, advanced settings and higher limits for $5.99/month. Cancel anytime."],
 ];
