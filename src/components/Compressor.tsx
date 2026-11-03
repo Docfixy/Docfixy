@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { FileText, UploadCloud, Download, Lock, AlertTriangle, X } from "lucide-react";
-import { compressPdf, formatBytes, STANDARD, STRONG, getUsage, addUsage, FREE_DAILY, estimateSizes, judgeFeasibility, selectableTextChars, PORTAL_PRESETS, type Result } from "@/lib/compress";
+import { compressPdf, formatBytes, PRESETS, inspectPdf, judgeIntegrity, type Check, getUsage, addUsage, FREE_DAILY, estimateSizes, judgeFeasibility, PORTAL_PRESETS, type Result } from "@/lib/compress";
 import { QualityPreview } from "@/components/QualityPreview";
 import { CloudImport, SaveToDrive } from "@/components/CloudButtons";
 
 const MB = 1024 * 1024;
 const FREE_MAX = 20 * MB;
 const TARGETS = [10, 5, 2, 1];
-type Mode = "standard" | "strong" | "target";
+type Mode = "best" | "balanced" | "smallest" | "target";
 
 export function Compressor() {
   const [file, setFile] = useState<File | null>(null);
@@ -56,7 +56,7 @@ export function Compressor() {
     try {
       const r = await compressPdf(
         file,
-        mode === "target" ? { kind: "target", bytes: targetMb * MB } : { kind: "preset", preset: mode === "strong" ? STRONG : STANDARD },
+        mode === "target" ? { kind: "target", bytes: targetMb * MB } : { kind: "preset", preset: PRESETS[mode] },
         (f, label) => setProgress({ f, label }),
       );
       setResult(r);
@@ -113,14 +113,20 @@ export function Compressor() {
             <>
               <div>
                 <p className="mb-2 text-sm font-semibold">Compression</p>
-                <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
-                  {([["target", "Target size"], ["standard", "Standard"], ["strong", "Strong"]] as const).map(([k, l]) => (
+                <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 sm:grid-cols-4">
+                  {([["best", "Best quality"], ["balanced", "Balanced"], ["smallest", "Smallest file"], ["target", "Target size"]] as const).map(([k, l]) => (
                     <button key={k} disabled={busy} onClick={() => setMode(k)}
                       className={`tactile rounded-lg px-3 py-2.5 text-sm font-medium ${mode === k ? "bg-card text-primary shadow-[var(--shadow-card)]" : "text-muted-foreground hover:text-foreground"}`}>
                       {l}
                     </button>
                   ))}
                 </div>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {mode === "best" && "Sharpest pages, modest savings. Uses lossless tidy-up when that alone shrinks the file."}
+                  {mode === "balanced" && "Good-looking pages at a much smaller size. Right for most documents."}
+                  {mode === "smallest" && "Maximum savings. Photos soften; small print may look less crisp — check the preview."}
+                  {mode === "target" && "Pick the limit you need. We warn you before quality drops noticeably."}
+                </p>
               </div>
               <div>
                 <p className="mb-2 text-sm font-semibold">Upload portal presets</p>
@@ -217,10 +223,11 @@ export function Compressor() {
                 <p className="rounded-xl bg-accent p-3 text-center text-sm">
                   {result.note === "lossless" && "Already well optimized — we tidied its internal structure for a smaller file with zero quality loss."}
                   {result.note === "already-optimized" && "This PDF is already as small as it can be without losing quality. Your file is ready to download as-is."}
+                  {result.note === "forms-kept" && "This PDF has fillable form fields, so we compressed it without re-rendering to keep every field working."}
                   {result.note === "best-effort" && `We couldn't reach ${targetMb} MB while keeping it readable, so here's the smallest readable version instead.`}
                 </p>
               )}
-              <AtsBadge original={file} compressed={result.bytes} />
+              <IntegrityReport original={file} compressed={result.bytes} />
               <QualityPreview original={file} compressed={result.bytes} />
               <a href={url} download={file.name.replace(/\.pdf$/i, "") + "-compressed.pdf"}
                 className="flex w-full items-center justify-center gap-2 tactile rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground shadow-[var(--shadow-float)] hover:bg-primary/90">
@@ -252,24 +259,27 @@ function Stat({ label, value, highlight }: { label: string; value: string; highl
   );
 }
 
-function AtsBadge({ original, compressed }: { original: File; compressed: Uint8Array }) {
-  const [s, setS] = useState<{ before: number; after: number } | null>(null);
+function IntegrityReport({ original, compressed }: { original: File; compressed: Uint8Array }) {
+  const [checks, setChecks] = useState<Check[] | null>(null);
   useEffect(() => {
     let live = true;
     (async () => {
-      const before = await selectableTextChars(await original.arrayBuffer());
-      const after = await selectableTextChars(compressed);
-      if (live) setS({ before, after });
+      const [a, b] = [await inspectPdf(await original.arrayBuffer()), await inspectPdf(compressed)];
+      if (live) setChecks(judgeIntegrity(a, b));
     })().catch(() => {});
     return () => { live = false; };
   }, [original, compressed]);
-  if (!s) return <p className="text-center text-xs text-muted-foreground">Checking whether text is still selectable…</p>;
-  if (s.before === 0)
-    return <p className="rounded-xl bg-muted p-3 text-center text-sm">No selectable text in the original (likely a scan) — applicant tracking systems may not read it.</p>;
-  const safe = s.after >= s.before * 0.8;
+  if (!checks) return <p className="text-center text-xs text-muted-foreground">Checking text, links, forms and page order…</p>;
   return (
-    <p className={`rounded-xl border p-3 text-center text-sm font-medium ${safe ? "border-success/40 bg-success/10 text-success" : "border-warning/40 bg-warning/10"}`}>
-      {safe ? "✓ ATS-safe: text is still selectable and searchable" : "⚠ Some text is no longer selectable — applicant tracking systems may miss it"}
-    </p>
+    <ul className="grid gap-1.5 rounded-xl border bg-card p-3 text-sm sm:grid-cols-2">
+      {checks.map((c) => (
+        <li key={c.key} className="flex items-start gap-2">
+          <span className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full text-[10px] font-bold ${c.ok === true ? "bg-success/15 text-success" : c.ok === false ? "bg-warning/20 text-warning" : "bg-muted text-muted-foreground"}`}>
+            {c.ok === true ? "✓" : c.ok === false ? "!" : "–"}
+          </span>
+          <span className={c.ok === null ? "text-muted-foreground" : ""}>{c.label}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

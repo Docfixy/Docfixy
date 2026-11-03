@@ -2,8 +2,8 @@ import { batchLimit, BATCH_PREMIUM } from "@/lib/plans";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { CloudImport, SaveToDrive } from "@/components/CloudButtons";
-import { UploadCloud, FileText, Download, X, CheckCircle2, AlertTriangle, Loader2 } from "lucide-react";
-import { compressPdf, formatBytes, STANDARD, STRONG } from "@/lib/compress";
+import { UploadCloud, FileText, Download, X, CheckCircle2, Loader2, RotateCcw } from "lucide-react";
+import { compressPdf, formatBytes, PRESETS, LEVEL_LABEL } from "@/lib/compress";
 import { meta } from "@/components/Site";
 
 export const Route = createFileRoute("/batch")({
@@ -16,7 +16,7 @@ const MB = 1024 * 1024;
 const IS_PREMIUM = false;
 const MAX_FILES = batchLimit(IS_PREMIUM);
 type Item = { id: string; file: File; status: "queued" | "working" | "done" | "failed"; progress: number; out?: Uint8Array; note?: string | undefined };
-type Mode = "target" | "standard" | "strong";
+type Mode = "target" | "best" | "balanced" | "smallest";
 
 function Batch() {
   const [items, setItems] = useState<Item[]>([]);
@@ -38,20 +38,29 @@ function Batch() {
     });
   }
 
+  // One file at a time keeps memory steady on big jobs; a failure never stops the rest.
+  async function runOne(it: Item) {
+    patch(it.id, { status: "working", progress: 0, note: undefined, out: undefined });
+    try {
+      const r = await compressPdf(it.file,
+        mode === "target" ? { kind: "target", bytes: target * MB } : { kind: "preset", preset: PRESETS[mode] },
+        (f) => patch(it.id, { progress: f }));
+      if (r.ok) patch(it.id, { status: "done", progress: 1, out: r.bytes, note: r.note === "best-effort" ? `Couldn't reach ${target} MB readably — smallest readable version` : r.note === "forms-kept" ? "Form fields kept working" : r.note === "already-optimized" ? "Already optimized" : undefined });
+      else patch(it.id, { status: "failed", note: r.reason === "no-gain" ? "Already optimized" : `Can't reach ${target} MB readably` });
+    } catch {
+      patch(it.id, { status: "failed", note: "Couldn't read this PDF (encrypted or damaged)" });
+    }
+  }
+
   async function runAll() {
     setRunning(true);
-    for (const it of items.filter((x) => x.status === "queued" || x.status === "failed")) {
-      patch(it.id, { status: "working", progress: 0, note: undefined });
-      try {
-        const r = await compressPdf(it.file,
-          mode === "target" ? { kind: "target", bytes: target * MB } : { kind: "preset", preset: mode === "strong" ? STRONG : STANDARD },
-          (f) => patch(it.id, { progress: f }));
-        if (r.ok) patch(it.id, { status: "done", progress: 1, out: r.bytes });
-        else patch(it.id, { status: "failed", note: r.reason === "no-gain" ? "Already optimized" : `Can't reach ${target} MB readably` });
-      } catch {
-        patch(it.id, { status: "failed", note: "Couldn't read this PDF" });
-      }
-    }
+    for (const it of items.filter((x) => x.status === "queued" || x.status === "failed")) await runOne(it);
+    setRunning(false);
+  }
+
+  async function retry(it: Item) {
+    setRunning(true);
+    await runOne(it);
     setRunning(false);
   }
 
@@ -94,10 +103,10 @@ function Batch() {
 
       <div className="rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6">
         <div className="mb-5 flex flex-wrap items-center gap-2">
-          {(["target", "standard", "strong"] as const).map((k) => (
+          {(["best", "balanced", "smallest", "target"] as const).map((k) => (
             <button key={k} disabled={running} onClick={() => setMode(k)}
               className={`rounded-lg border px-3 py-2 text-sm font-medium capitalize ${mode === k ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent"}`}>
-              {k === "target" ? "Target size" : k}
+              {k === "target" ? "Target size" : LEVEL_LABEL[k]}
             </button>
           ))}
           {mode === "target" && [10, 5, 2, 1].map((t) => (
@@ -126,7 +135,7 @@ function Batch() {
                   <div className="flex justify-between gap-2 text-sm">
                     <span className="truncate font-medium">{it.file.name}</span>
                     <span className="shrink-0 text-muted-foreground">
-                      {formatBytes(it.file.size)}{it.out ? ` → ${formatBytes(it.out.length)}` : ""}
+                      {formatBytes(it.file.size)}{it.out ? ` → ${formatBytes(it.out.length)} (−${Math.max(0, Math.round((1 - it.out.length / it.file.size) * 100))}%)` : it.status === "working" ? ` · ${Math.round(it.progress * 100)}%` : ""}
                     </span>
                   </div>
                   <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
@@ -134,10 +143,10 @@ function Batch() {
                   </div>
                   {it.note && <p className="mt-1 text-xs text-muted-foreground">{it.note}</p>}
                 </div>
-                <span className="w-6 shrink-0">
+                <span className="w-6 shrink-0" aria-live="polite">
                   {it.status === "working" ? <Loader2 className="h-5 w-5 animate-spin text-primary" /> :
                     it.status === "done" ? <CheckCircle2 className="h-5 w-5 text-success" /> :
-                    it.status === "failed" ? <AlertTriangle className="h-5 w-5 text-warning" /> :
+                    it.status === "failed" ? <button disabled={running} onClick={() => retry(it)} aria-label={`Retry ${it.file.name}`} title="Retry this file" className="tactile text-warning disabled:opacity-40"><RotateCcw className="h-5 w-5" /></button> :
                     !running && <button aria-label="Remove" onClick={() => setItems((xs) => xs.filter((x) => x.id !== it.id))}><X className="h-5 w-5 text-muted-foreground" /></button>}
                 </span>
               </li>
