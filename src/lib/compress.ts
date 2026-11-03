@@ -31,9 +31,10 @@ async function loadPdfJs() {
 
 async function render(data: ArrayBuffer, p: Preset, onProgress: (f: number) => void) {
   const pdfjs = await loadPdfJs();
-  const { PDFDocument } = await import("pdf-lib");
+  const { PDFDocument, StandardFonts } = await import("pdf-lib");
   const doc = await pdfjs.getDocument({ data: new Uint8Array(data.slice(0)) }).promise;
   const out = await PDFDocument.create();
+  let font: import("pdf-lib").PDFFont | undefined;
   for (let i = 1; i <= doc.numPages; i++) {
     const page = await doc.getPage(i);
     const base = page.getViewport({ scale: 1 });
@@ -48,7 +49,19 @@ async function render(data: ArrayBuffer, p: Preset, onProgress: (f: number) => v
     const blob: Blob = await new Promise((r) => canvas.toBlob((b) => r(b!), "image/jpeg", p.quality));
     const img = await out.embedJpg(await blob.arrayBuffer());
     // Keep original page dimensions and orientation.
-    out.addPage([base.width, base.height]).drawImage(img, { x: 0, y: 0, width: base.width, height: base.height });
+    const outPage = out.addPage([base.width, base.height]);
+    outPage.drawImage(img, { x: 0, y: 0, width: base.width, height: base.height });
+    // Invisible text layer so text stays selectable/searchable (ATS-safe).
+    font ??= await out.embedFont(StandardFonts.Helvetica);
+    const [vx, vy] = [page.view[0] ?? 0, page.view[1] ?? 0];
+    const tc = await page.getTextContent();
+    for (const it of tc.items as { str?: string; transform?: number[] }[]) {
+      const s = (it.str ?? "").replace(/[^\x20-\x7E\xA0-\xFF]/g, " ");
+      if (!s.trim() || !it.transform) continue;
+      const [, , c, d, e, f] = it.transform as [number, number, number, number, number, number];
+      const size = Math.hypot(c, d) || 10;
+      try { outPage.drawText(s, { x: e - vx, y: f - vy, size, font, opacity: 0 }); } catch { /* skip unencodable */ }
+    }
     canvas.width = canvas.height = 0;
     onProgress(i / doc.numPages);
   }
