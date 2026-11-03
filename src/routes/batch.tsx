@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { batchLimit, BATCH_PREMIUM } from "@/lib/plans";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { CloudImport, SaveToDrive } from "@/components/CloudButtons";
 import { UploadCloud, FileText, Download, X, CheckCircle2, AlertTriangle, Loader2 } from "lucide-react";
@@ -6,12 +7,14 @@ import { compressPdf, formatBytes, STANDARD, STRONG } from "@/lib/compress";
 import { meta } from "@/components/Site";
 
 export const Route = createFileRoute("/batch")({
-  head: () => ({ meta: meta("Batch PDF Compression — ShrinkPDF", "Queue up to 10 PDFs, compress them all in your browser and download everything as one ZIP.") }),
+  head: () => ({ meta: meta("Batch PDF Compression — ShrinkPDF", "Batch-compress PDFs (3 free, 10 with Premium), compress them all in your browser and download everything as one ZIP.") }),
   component: Batch,
 });
 
 const MB = 1024 * 1024;
-const MAX_FILES = 10;
+// Payments aren't connected yet, so everyone is on the free plan.
+const IS_PREMIUM = false;
+const MAX_FILES = batchLimit(IS_PREMIUM);
 type Item = { id: string; file: File; status: "queued" | "working" | "done" | "failed"; progress: number; out?: Uint8Array; note?: string | undefined };
 type Mode = "target" | "standard" | "strong";
 
@@ -30,7 +33,7 @@ function Batch() {
     const pdfs = [...list].filter((f) => f.name.toLowerCase().endsWith(".pdf") && f.size <= 200 * MB);
     setItems((xs) => {
       const room = MAX_FILES - xs.length;
-      setMsg(pdfs.length > room ? `You can queue up to ${MAX_FILES} PDFs at once.` : "");
+      setMsg(pdfs.length > room ? (IS_PREMIUM ? `You can queue up to ${MAX_FILES} PDFs at once.` : `Free plan batches up to ${MAX_FILES} PDFs. Upgrade to batch up to ${BATCH_PREMIUM}.`) : "");
       return [...xs, ...pdfs.slice(0, Math.max(0, room)).map((file) => ({ id: crypto.randomUUID(), file, status: "queued" as const, progress: 0 }))];
     });
   }
@@ -73,9 +76,9 @@ function Batch() {
     <main className="mx-auto max-w-5xl px-5 py-14">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="mb-2 inline-block rounded-full bg-accent px-3 py-1 text-xs font-semibold text-primary">Premium feature · preview</p>
+          <p className="mb-2 inline-block rounded-full bg-accent px-3 py-1 text-xs font-semibold text-primary">{IS_PREMIUM ? "Premium" : `Free plan · ${MAX_FILES} files per batch`}</p>
           <h1 className="font-display text-4xl font-bold">Batch compression</h1>
-          <p className="mt-2 text-muted-foreground">Queue up to {MAX_FILES} PDFs. Everything is processed on your device.</p>
+          <p className="mt-2 text-muted-foreground">Queue up to {MAX_FILES} PDFs. Everything is processed on your device.{!IS_PREMIUM && <> <Link to="/" hash="pricing" className="font-semibold text-primary underline">Upgrade</Link> to batch up to {BATCH_PREMIUM} at once.</>}</p>
         </div>
         <button disabled={!done.length || running} onClick={downloadZip}
           className="flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40">

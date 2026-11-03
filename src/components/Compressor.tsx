@@ -184,7 +184,7 @@ export function Compressor() {
               ) : limitReached ? (
                 <div className="rounded-xl bg-accent p-4 text-sm">
                   You've used your {FREE_DAILY} free compressions for today.{" "}
-                  <Link to="/pricing" className="font-semibold text-primary underline">Upgrade to Premium</Link> or come back tomorrow.
+                  <Link to="/" hash="pricing" className="font-semibold text-primary underline">Upgrade to Premium</Link> or come back tomorrow.
                 </div>
               ) : (
                 <button onClick={run} className="w-full tactile rounded-xl bg-primary py-3.5 text-base font-semibold text-primary-foreground shadow-[var(--shadow-float)] hover:bg-primary/90">
