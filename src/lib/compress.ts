@@ -118,7 +118,7 @@ async function lossless(data: ArrayBuffer, original: number, forms = false): Pro
 }
 
 // Keep the PDF structure (forms, links, bookmarks) and only re-encode large embedded photos as JPEG.
-async function recompressImages(data: ArrayBuffer, p: Preset): Promise<Uint8Array | null> {
+export async function recompressImages(data: ArrayBuffer, p: Preset): Promise<Uint8Array | null> {
   const { PDFDocument, PDFName, PDFRawStream, PDFNumber } = await import("pdf-lib");
   const doc = await PDFDocument.load(data.slice(0), { ignoreEncryption: true });
   const maxSide = Math.round(1100 * p.scale);
