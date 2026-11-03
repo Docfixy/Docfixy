@@ -13,6 +13,7 @@ function Index() {
   return (
     <main className="relative">
       <div aria-hidden className="hero-glow pointer-events-none absolute inset-x-0 -top-20 -z-10 h-[52rem]" />
+      <div aria-hidden className="grain pointer-events-none fixed inset-0 -z-10" />
       <div aria-hidden className="dot-grid pointer-events-none absolute inset-x-0 -top-20 -z-10 h-[44rem]" />
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-12 pb-8 sm:pt-20 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
         <div>
@@ -21,7 +22,7 @@ function Index() {
             Runs on your device · nothing uploaded
           </p>
           <h1 className="text-[2.75rem] font-semibold leading-[0.98] tracking-[-0.045em] sm:text-7xl">
-            Fit any<br />upload limit.
+            Fit any<br /><span className="font-serif text-[1.08em] font-normal italic tracking-[-0.02em] text-primary">upload limit.</span>
           </h1>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
             Pick the size the portal asks for. ShrinkPDF gets your file under it — and tells you honestly when it can't stay readable.
