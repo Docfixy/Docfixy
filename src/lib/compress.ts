@@ -58,7 +58,7 @@ async function render(data: ArrayBuffer, p: Preset, onProgress: (f: number) => v
 
 export type Result =
   | { ok: true; bytes: Uint8Array; size: number; hitTarget: boolean | null }
-  | { ok: false; reason: "no-gain" | "target-unreachable"; bestSize?: number };
+  | { ok: false; reason: "no-gain" | "target-unreachable"; bestSize?: number | undefined };
 
 export async function compressPdf(
   file: File,
