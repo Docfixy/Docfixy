@@ -52,7 +52,7 @@ async function render(data: ArrayBuffer, p: Preset, onProgress: (f: number) => v
     canvas.width = canvas.height = 0;
     onProgress(i / doc.numPages);
   }
-  await doc.destroy();
+  await doc.cleanup?.();
   return out.save();
 }
 
