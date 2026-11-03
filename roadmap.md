@@ -6,3 +6,6 @@
 - [ ] User dashboard (needs accounts)
 - [x] Portal presets (Job Board / IRS / Email) + ATS-safe text indicator
 - [ ] $1.99 24-hour pass next to $5.99 monthly (pricing shown; checkout needs payments setup)
+- [ ] Day Pass entitlements on accounts, auto-expiry, countdown on account page
+- [ ] "Expiring soon" notice with Renew / Switch to monthly
+- [ ] Signed-out free limit enforced per device + IP (server-side counts only, no PDFs)
