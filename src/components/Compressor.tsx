@@ -241,3 +241,25 @@ function Stat({ label, value, highlight }: { label: string; value: string; highl
     </div>
   );
 }
+
+function AtsBadge({ original, compressed }: { original: File; compressed: Uint8Array }) {
+  const [s, setS] = useState<{ before: number; after: number } | null>(null);
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      const before = await selectableTextChars(await original.arrayBuffer());
+      const after = await selectableTextChars(compressed);
+      if (live) setS({ before, after });
+    })().catch(() => {});
+    return () => { live = false; };
+  }, [original, compressed]);
+  if (!s) return <p className="text-center text-xs text-muted-foreground">Checking whether text is still selectable…</p>;
+  if (s.before === 0)
+    return <p className="rounded-xl bg-muted p-3 text-center text-sm">No selectable text in the original (likely a scan) — applicant tracking systems may not read it.</p>;
+  const safe = s.after >= s.before * 0.8;
+  return (
+    <p className={`rounded-xl border p-3 text-center text-sm font-medium ${safe ? "border-success/40 bg-success/10 text-success" : "border-warning/40 bg-warning/10"}`}>
+      {safe ? "✓ ATS-safe: text is still selectable and searchable" : "⚠ Some text is no longer selectable — applicant tracking systems may miss it"}
+    </p>
+  );
+}

@@ -194,3 +194,24 @@ export async function estimateSizes(file: File): Promise<number[]> {
   void PDFDocument;
   return out;
 }
+
+// ATS check: count extractable characters on the first pages.
+export async function selectableTextChars(data: ArrayBuffer | Uint8Array, maxPages = 3): Promise<number> {
+  const pdfjs = await loadPdfJs();
+  const bytes = data instanceof Uint8Array ? data.slice() : new Uint8Array(data.slice(0));
+  const doc = await pdfjs.getDocument({ data: bytes }).promise;
+  let n = 0;
+  for (let i = 1; i <= Math.min(maxPages, doc.numPages); i++) {
+    const tc = await (await doc.getPage(i)).getTextContent();
+    for (const it of tc.items as { str?: string }[]) n += (it.str ?? "").trim().length;
+  }
+  await doc.cleanup?.();
+  return n;
+}
+
+// Upload-portal presets (target size in MB).
+export const PORTAL_PRESETS = [
+  { label: "Job Board", mb: 2 },
+  { label: "IRS / Tax", mb: 5 },
+  { label: "Email", mb: 10 },
+] as const;
