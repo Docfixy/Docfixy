@@ -15,7 +15,7 @@ export function Logo({ className = "" }: { className?: string }) {
 
 const NAV = [
   { to: "/", hash: "how-it-works", label: "How it works" },
-  { to: "/batch", hash: undefined, label: "Batch" },
+  { to: "/batch", label: "Batch" },
   { to: "/", hash: "pricing", label: "Pricing" },
   { to: "/", hash: "faq", label: "FAQ" },
 ] as const;
@@ -31,7 +31,7 @@ export function Header() {
         </Link>
         <nav className="hidden items-center gap-1 rounded-xl bg-muted/70 p-1 md:flex">
           {NAV.map((n) => (
-            <Link key={n.label} to={n.to} hash={n.hash} activeOptions={{ includeHash: true, exact: true }}
+            <Link key={n.label} to={n.to} {...("hash" in n ? { hash: n.hash } : {})} activeOptions={{ includeHash: true, exact: true }}
               className="rounded-lg px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
               activeProps={{ className: "bg-card !text-foreground shadow-[var(--shadow-card)]" }}>
               {n.label}
@@ -50,7 +50,7 @@ export function Header() {
       {open && (
         <div className="glass-card mx-auto mt-2 max-w-6xl rounded-2xl p-2 md:hidden">
           {NAV.map((n) => (
-            <Link key={n.label} to={n.to} hash={n.hash} activeOptions={{ includeHash: true, exact: true }} onClick={() => setOpen(false)}
+            <Link key={n.label} to={n.to} {...("hash" in n ? { hash: n.hash } : {})} activeOptions={{ includeHash: true, exact: true }} onClick={() => setOpen(false)}
               className="block rounded-xl px-4 py-3 font-medium hover:bg-muted" activeProps={{ className: "bg-muted text-primary" }}>{n.label}</Link>
           ))}
           <div className="mt-2 grid grid-cols-2 gap-2 border-t pt-2">
