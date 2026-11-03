@@ -15,7 +15,7 @@ const MB = 1024 * 1024;
 // Payments aren't connected yet, so everyone is on the free plan.
 const IS_PREMIUM = false;
 const MAX_FILES = batchLimit(IS_PREMIUM);
-type Item = { id: string; file: File; status: "queued" | "working" | "done" | "failed"; progress: number; out?: Uint8Array; note?: string | undefined };
+type Item = { id: string; file: File; status: "queued" | "working" | "done" | "failed"; progress: number; out?: Uint8Array | undefined; note?: string | undefined };
 type Mode = "target" | "best" | "balanced" | "smallest";
 
 function Batch() {
