@@ -102,3 +102,68 @@ export function addUsage() {
   localStorage.setItem(KEY, JSON.stringify({ d: new Date().toDateString(), n }));
   return n;
 }
+
+// Render one page of a PDF (original or compressed) to an image URL for previews.
+export async function renderPreview(data: ArrayBuffer | Uint8Array, pageNo: number, scale = 2) {
+  const pdfjs = await loadPdfJs();
+  const bytes = data instanceof Uint8Array ? data.slice() : new Uint8Array(data.slice(0));
+  const doc = await pdfjs.getDocument({ data: bytes }).promise;
+  const n = Math.min(Math.max(1, pageNo), doc.numPages);
+  const page = await doc.getPage(n);
+  const vp = page.getViewport({ scale });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  await page.render({ canvasContext: ctx, viewport: vp, canvas }).promise;
+  const url = canvas.toDataURL("image/png");
+  const pages = doc.numPages;
+  await doc.destroy?.();
+  return { url, pages };
+}
+
+export type Feasibility =
+  | { level: "ok" }
+  | { level: "heavy"; quality: number; suggest: number | null }
+  | { level: "impossible"; minBytes: number; suggest: number | null };
+
+// Pure decision rule (tested): given estimated output size per ladder step, judge the target.
+export function judgeFeasibility(estimates: number[], target: number, options = [10, 5, 2, 1]): Feasibility {
+  const MB = 1024 * 1024;
+  const idx = estimates.findIndex((e) => e <= target);
+  const min = Math.min(...estimates);
+  const suggestFor = (need: number) => [...options].sort((a, b) => a - b).find((o) => o * MB >= need) ?? null;
+  if (idx === -1) return { level: "impossible", minBytes: min, suggest: suggestFor(min * 1.1) };
+  if (idx >= TARGET_LADDER.length - 2) {
+    return { level: "heavy", quality: Math.round(TARGET_LADDER[idx]!.quality * 100), suggest: suggestFor(estimates[2]! * 1.1) };
+  }
+  return { level: "ok" };
+}
+
+// Estimate output sizes by sampling up to 2 pages at each ladder step, scaled to page count.
+export async function estimateSizes(file: File): Promise<number[]> {
+  const pdfjs = await loadPdfJs();
+  const { PDFDocument } = await import("pdf-lib");
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const samples = [...new Set([1, Math.ceil(doc.numPages / 2)])];
+  const out: number[] = [];
+  for (const p of TARGET_LADDER) {
+    let total = 0;
+    for (const n of samples) {
+      const page = await doc.getPage(n);
+      const vp = page.getViewport({ scale: p.scale });
+      const c = document.createElement("canvas");
+      c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+      const ctx = c.getContext("2d")!;
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+      await page.render({ canvasContext: ctx, viewport: vp, canvas: c }).promise;
+      const blob: Blob = await new Promise((r) => c.toBlob((b) => r(b!), "image/jpeg", p.quality));
+      total += blob.size;
+      c.width = c.height = 0;
+    }
+    out.push((total / samples.length) * doc.numPages + 2000);
+  }
+  await doc.destroy?.();
+  void PDFDocument;
+  return out;
+}
