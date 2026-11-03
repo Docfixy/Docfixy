@@ -73,7 +73,7 @@ export async function compressPdf(
   }
   let best: Uint8Array | null = null;
   for (let s = 0; s < TARGET_LADDER.length; s++) {
-    const bytes = await render(data, TARGET_LADDER[s], (f) =>
+    const bytes = await render(data, TARGET_LADDER[s]!, (f) =>
       onProgress((s + f) / TARGET_LADDER.length, `Attempt ${s + 1} of ${TARGET_LADDER.length}`),
     );
     if (!best || bytes.length < best.length) best = bytes;
