@@ -56,9 +56,22 @@ async function render(data: ArrayBuffer, p: Preset, onProgress: (f: number) => v
   return out.save();
 }
 
+export type Note = "lossless" | "already-optimized" | "best-effort";
 export type Result =
-  | { ok: true; bytes: Uint8Array; size: number; hitTarget: boolean | null }
+  | { ok: true; bytes: Uint8Array; size: number; hitTarget: boolean | null; note?: Note }
   | { ok: false; reason: "no-gain" | "target-unreachable"; bestSize?: number | undefined };
+
+// Lossless fallback: rewrite the PDF structure without touching image quality.
+async function lossless(data: ArrayBuffer, original: number): Promise<Result> {
+  try {
+    const { PDFDocument } = await import("pdf-lib");
+    const doc = await PDFDocument.load(data.slice(0), { ignoreEncryption: true });
+    const bytes = await doc.save({ useObjectStreams: true });
+    if (bytes.length < original) return { ok: true, bytes, size: bytes.length, hitTarget: null, note: "lossless" };
+  } catch { /* fall through to original */ }
+  const bytes = new Uint8Array(data.slice(0));
+  return { ok: true, bytes, size: bytes.length, hitTarget: null, note: "already-optimized" };
+}
 
 export async function compressPdf(
   file: File,
@@ -68,7 +81,7 @@ export async function compressPdf(
   const data = await file.arrayBuffer();
   if (mode.kind === "preset") {
     const bytes = await render(data, mode.preset, (f) => onProgress(f, "Compressing pages"));
-    if (bytes.length >= file.size) return { ok: false, reason: "no-gain" };
+    if (bytes.length >= file.size) return lossless(data, file.size);
     return { ok: true, bytes, size: bytes.length, hitTarget: null };
   }
   let best: Uint8Array | null = null;
@@ -78,12 +91,13 @@ export async function compressPdf(
     );
     if (!best || bytes.length < best.length) best = bytes;
     if (bytes.length <= mode.bytes) {
-      if (bytes.length >= file.size) return { ok: false, reason: "no-gain" };
+      if (bytes.length >= file.size) return lossless(data, file.size);
       return { ok: true, bytes, size: bytes.length, hitTarget: true };
     }
   }
-  // Never promise a target we couldn't reach at readable quality.
-  return { ok: false, reason: "target-unreachable", bestSize: best?.length };
+  // Target not reachable readably: hand back the smallest readable version, clearly labeled — never claim the target.
+  if (!best || best.length >= file.size) return lossless(data, file.size);
+  return { ok: true, bytes: best, size: best.length, hitTarget: false, note: "best-effort" };
 }
 
 // Free usage counter (local for now; server-side enforcement comes with accounts).
