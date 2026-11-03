@@ -73,7 +73,7 @@ export function Compressor() {
   }
 
   return (
-    <div className="rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-8">
+    <div className="glass-card rounded-3xl p-4 sm:p-6">
       {!file ? (
         <button
           type="button"
@@ -81,11 +81,16 @@ export function Compressor() {
           onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
           onDragLeave={() => setDrag(false)}
           onDrop={(e) => { e.preventDefault(); setDrag(false); pick(e.dataTransfer.files[0]); }}
-          className={`flex w-full flex-col items-center gap-3 rounded-xl border-2 border-dashed px-6 py-14 transition-colors ${drag ? "border-primary bg-accent" : "border-primary/40 bg-accent/60 hover:border-primary hover:bg-accent"}`}
+          className={`group flex w-full flex-col items-center gap-3 rounded-2xl border-2 border-dashed px-6 py-14 transition-all ${drag ? "scale-[1.01] border-primary bg-accent" : "border-primary/30 bg-background/60 hover:border-primary/70 hover:bg-accent/60"}`}
         >
-          <UploadCloud className="h-12 w-12 text-primary" />
-          <span className="text-lg font-semibold">Drop your PDF here or click to choose</span>
+          <span className="grid h-16 w-16 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-[var(--shadow-float)] transition-transform group-hover:-translate-y-1">
+            <UploadCloud className="h-8 w-8" strokeWidth={1.75} />
+          </span>
+          <span className="mt-1 text-lg font-semibold tracking-tight">Drop your PDF here or click to choose</span>
           <span className="text-sm text-muted-foreground">PDF only · up to 20 MB free</span>
+          <span className="mt-3 inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs text-muted-foreground shadow-sm">
+            <span className="font-medium text-foreground">Example:</span> Resume.pdf 12.4 MB <span className="text-primary">→</span> <span className="font-semibold text-success">1.8 MB (−85%)</span>
+          </span>
         </button>
       ) : null}
       {!file && <CloudImport multi={false} onFiles={(fs) => pick(fs[0])} />}
@@ -108,10 +113,10 @@ export function Compressor() {
             <>
               <div>
                 <p className="mb-2 text-sm font-semibold">Compression</p>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
                   {([["target", "Target size"], ["standard", "Standard"], ["strong", "Strong"]] as const).map(([k, l]) => (
                     <button key={k} disabled={busy} onClick={() => setMode(k)}
-                      className={`rounded-lg border px-3 py-2.5 text-sm font-medium ${mode === k ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent"}`}>
+                      className={`tactile rounded-lg px-3 py-2.5 text-sm font-medium ${mode === k ? "bg-card text-primary shadow-[var(--shadow-card)]" : "text-muted-foreground hover:text-foreground"}`}>
                       {l}
                     </button>
                   ))}
@@ -134,17 +139,19 @@ export function Compressor() {
               {mode === "target" && (
                 <div>
                   <p className="mb-2 text-sm font-semibold">Make it smaller than</p>
-                  <div className="flex flex-wrap gap-2">
-                    {TARGETS.map((t) => (
-                      <button key={t} disabled={busy} onClick={() => setTarget(t)}
-                        className={`rounded-full border px-4 py-1.5 text-sm ${target === t ? "border-primary bg-accent font-semibold text-primary" : "hover:bg-accent"}`}>
+                  <div className="flex flex-wrap items-center gap-3">
+                  <div role="radiogroup" className="inline-flex flex-wrap rounded-full bg-muted p-1">
+                    {[...TARGETS].sort((a, b) => a - b).map((t) => (
+                      <button key={t} role="radio" aria-checked={target === t} disabled={busy} onClick={() => setTarget(t)}
+                        className={`tactile rounded-full px-4 py-1.5 text-sm font-medium ${target === t ? "bg-card text-primary shadow-[var(--shadow-card)]" : "text-muted-foreground hover:text-foreground"}`}>
                         Under {t} MB
                       </button>
                     ))}
-                    <button disabled={busy} onClick={() => setTarget("custom")}
-                      className={`rounded-full border px-4 py-1.5 text-sm ${target === "custom" ? "border-primary bg-accent font-semibold text-primary" : "hover:bg-accent"}`}>
+                    <button role="radio" aria-checked={target === "custom"} disabled={busy} onClick={() => setTarget("custom")}
+                      className={`tactile rounded-full px-4 py-1.5 text-sm font-medium ${target === "custom" ? "bg-card text-primary shadow-[var(--shadow-card)]" : "text-muted-foreground hover:text-foreground"}`}>
                       Custom
                     </button>
+                  </div>
                     {target === "custom" && (
                       <label className="flex items-center gap-1 text-sm">
                         <input type="number" min="0.1" step="0.1" value={custom} onChange={(e) => setCustom(e.target.value)}
@@ -180,7 +187,7 @@ export function Compressor() {
                   <Link to="/pricing" className="font-semibold text-primary underline">Upgrade to Premium</Link> or come back tomorrow.
                 </div>
               ) : (
-                <button onClick={run} className="w-full rounded-xl bg-primary py-3.5 text-base font-semibold text-primary-foreground hover:bg-primary/90">
+                <button onClick={run} className="w-full tactile rounded-xl bg-primary py-3.5 text-base font-semibold text-primary-foreground shadow-[var(--shadow-float)] hover:bg-primary/90">
                   Compress PDF
                 </button>
               )}
@@ -216,7 +223,7 @@ export function Compressor() {
               <AtsBadge original={file} compressed={result.bytes} />
               <QualityPreview original={file} compressed={result.bytes} />
               <a href={url} download={file.name.replace(/\.pdf$/i, "") + "-compressed.pdf"}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground hover:bg-primary/90">
+                className="flex w-full items-center justify-center gap-2 tactile rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground shadow-[var(--shadow-float)] hover:bg-primary/90">
                 <Download className="h-5 w-5" /> Download compressed PDF
               </a>
               <button onClick={() => { setFile(null); setResult(null); }} className="w-full text-sm text-muted-foreground hover:text-foreground">

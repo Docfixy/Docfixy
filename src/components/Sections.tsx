@@ -10,7 +10,7 @@ export function Steps() {
   return (
     <div className="grid gap-6 sm:grid-cols-3">
       {s.map(([Icon, t, d], i) => (
-        <div key={t} className="rounded-2xl bg-card p-7 text-center shadow-[var(--shadow-card)]">
+        <div key={t} className="glass-card lift rounded-2xl p-7 text-center">
           <div className="mb-4 flex flex-col items-center gap-3">
             <span className="grid h-14 w-14 place-items-center rounded-2xl bg-accent text-primary"><Icon className="h-5 w-5" /></span>
             <span className="text-sm font-semibold text-muted-foreground">Step {i + 1}</span>
