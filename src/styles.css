@@ -61,6 +61,7 @@
   --color-tint-amber-foreground: var(--tint-amber-foreground);
   --font-display: "Figtree", sans-serif;
   --font-sans: "Figtree", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -174,7 +175,10 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
   }
+  ::selection { background: color-mix(in oklab, var(--primary) 20%, transparent); }
 }
 
 @utility hero-glow {
@@ -196,4 +200,10 @@
 @utility lift {
   transition: transform 220ms ease, box-shadow 220ms ease;
   &:hover { transform: translateY(-3px); box-shadow: var(--shadow-float); }
+}
+
+@utility dot-grid {
+  background-image: radial-gradient(color-mix(in oklab, var(--foreground) 14%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(60% 55% at 50% 30%, black, transparent);
 }

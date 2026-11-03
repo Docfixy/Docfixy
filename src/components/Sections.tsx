@@ -10,13 +10,13 @@ export function Steps() {
   return (
     <div className="grid gap-6 sm:grid-cols-3">
       {s.map(([Icon, t, d], i) => (
-        <div key={t} className="glass-card lift rounded-2xl p-7 text-center">
-          <div className="mb-4 flex flex-col items-center gap-3">
-            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-accent text-primary"><Icon className="h-5 w-5" /></span>
-            <span className="text-sm font-semibold text-muted-foreground">Step {i + 1}</span>
+        <div key={t} className="glass-card lift rounded-2xl p-7">
+          <div className="mb-10 flex items-start justify-between">
+            <span className="grid h-11 w-11 place-items-center rounded-xl bg-tint-blue text-primary"><Icon className="h-5 w-5" /></span>
+            <span className="font-mono text-sm text-muted-foreground">0{i + 1}</span>
           </div>
-          <h3 className="text-lg font-semibold">{t}</h3>
-          <p className="mt-1 text-muted-foreground">{d}</p>
+          <h3 className="text-lg font-semibold tracking-tight">{t}</h3>
+          <p className="mt-1.5 text-muted-foreground">{d}</p>
         </div>
       ))}
     </div>

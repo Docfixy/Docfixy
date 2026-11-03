@@ -1,30 +1,71 @@
 import { Link } from "@tanstack/react-router";
-import { Minimize2 } from "lucide-react";
-import type { ReactNode } from "react";
+import { Menu, X } from "lucide-react";
+import { useState, type ReactNode } from "react";
+
+export function Logo({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} aria-hidden>
+      <rect width="32" height="32" rx="9" className="fill-primary" />
+      <path d="M11 8h7l4 4v12a1 1 0 0 1-1 1H11a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" className="fill-primary-foreground/95" />
+      <path d="M13 15.5h6M14.5 19h3" className="stroke-primary" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M16 11.5v2m0 0-1.2-1.2M16 13.5l1.2-1.2" className="stroke-primary" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+const NAV = [
+  { to: "/how-it-works", label: "How it works" },
+  { to: "/batch", label: "Batch" },
+  { to: "/pricing", label: "Pricing" },
+  { to: "/faq", label: "FAQ" },
+] as const;
 
 export function Header() {
+  const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-20 border-b bg-card/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-        <Link to="/" className="flex items-center gap-2 font-display text-xl font-bold">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground"><Minimize2 className="h-4 w-4" /></span>
-          ShrinkPDF
+    <header className="sticky top-0 z-30 px-3 pt-3 sm:px-5">
+      <div className="glass-card mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl pl-3 pr-2 sm:pl-4">
+        <Link to="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
+          <Logo className="h-8 w-8" />
+          <span className="text-[17px] font-semibold tracking-[-0.02em]">Shrink<span className="text-muted-foreground">PDF</span></span>
         </Link>
-        <nav className="flex items-center gap-4 text-sm font-medium sm:gap-6">
-          <Link to="/how-it-works" className="hidden hover:text-primary sm:inline">How It Works</Link>
-          <Link to="/batch" className="hover:text-primary">Batch</Link>
-          <Link to="/pricing" className="hover:text-primary">Pricing</Link>
-          <Link to="/faq" className="hover:text-primary">FAQ</Link>
-          <Link to="/pricing" className="rounded-lg border px-3 py-1.5 hover:bg-accent">Sign In</Link>
+        <nav className="hidden items-center gap-1 rounded-xl bg-muted/70 p-1 md:flex">
+          {NAV.map((n) => (
+            <Link key={n.to} to={n.to}
+              className="rounded-lg px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+              activeProps={{ className: "bg-card !text-foreground shadow-[var(--shadow-card)]" }}>
+              {n.label}
+            </Link>
+          ))}
         </nav>
+        <div className="hidden items-center gap-1.5 md:flex">
+          <Link to="/pricing" className="tactile rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground">Sign in</Link>
+          <Link to="/pricing" className="tactile rounded-xl bg-foreground px-4 py-2 text-sm font-semibold text-background hover:opacity-90">Go Premium</Link>
+        </div>
+        <button aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}
+          className="tactile grid h-10 w-10 place-items-center rounded-xl hover:bg-muted md:hidden">
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
       </div>
+      {open && (
+        <div className="glass-card mx-auto mt-2 max-w-6xl rounded-2xl p-2 md:hidden">
+          {NAV.map((n) => (
+            <Link key={n.to} to={n.to} onClick={() => setOpen(false)}
+              className="block rounded-xl px-4 py-3 font-medium hover:bg-muted" activeProps={{ className: "bg-muted text-primary" }}>{n.label}</Link>
+          ))}
+          <div className="mt-2 grid grid-cols-2 gap-2 border-t pt-2">
+            <Link to="/pricing" onClick={() => setOpen(false)} className="rounded-xl border py-3 text-center font-medium">Sign in</Link>
+            <Link to="/pricing" onClick={() => setOpen(false)} className="rounded-xl bg-foreground py-3 text-center font-semibold text-background">Go Premium</Link>
+          </div>
+        </div>
+      )}
     </header>
   );
 }
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t bg-card">
+    <footer className="mt-32 border-t">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:justify-between">
         <p>© {new Date().getFullYear()} ShrinkPDF. Files are processed on your device.</p>
         <div className="flex gap-5">
