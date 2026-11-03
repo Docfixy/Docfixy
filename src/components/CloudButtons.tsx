@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { pickFromDrive, pickFromDropbox, saveToDrive } from "@/lib/cloud";
 
-const btn = "flex items-center justify-center gap-2 rounded-xl border bg-card px-4 py-2.5 text-sm font-medium hover:bg-accent disabled:opacity-50";
+const btn = "flex items-center justify-center gap-2 tactile rounded-xl border bg-card px-4 py-2.5 text-sm font-medium hover:bg-accent disabled:opacity-50";
 
 export function CloudImport({ multi, onFiles, disabled }: { multi: boolean; onFiles: (f: File[]) => void; disabled?: boolean }) {
   const [busy, setBusy] = useState("");

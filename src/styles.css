@@ -53,6 +53,12 @@
   --color-chart-5: var(--chart-5);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-glass: var(--glass);
+  --color-tint-mint: var(--tint-mint);
+  --color-tint-mint-foreground: var(--tint-mint-foreground);
+  --color-tint-blue: var(--tint-blue);
+  --color-tint-amber: var(--tint-amber);
+  --color-tint-amber-foreground: var(--tint-amber-foreground);
   --font-display: "Figtree", sans-serif;
   --font-sans: "Figtree", sans-serif;
   --color-sidebar: var(--sidebar);
@@ -83,7 +89,16 @@
   --accent-foreground: oklch(0.3 0.1 262);
   --success: oklch(0.58 0.15 155);
   --warning: oklch(0.68 0.16 65);
-  --shadow-card: 0 12px 40px -16px oklch(0.3 0.05 262 / 0.18);
+  --shadow-card: 0 1px 2px oklch(0.3 0.05 262 / 0.04), 0 4px 12px -2px oklch(0.3 0.05 262 / 0.06), 0 18px 48px -16px oklch(0.3 0.05 262 / 0.16);
+  --shadow-float: 0 1px 1px oklch(0.3 0.05 262 / 0.04), 0 8px 24px -6px oklch(0.3 0.05 262 / 0.08), 0 32px 80px -24px oklch(0.35 0.08 262 / 0.22);
+  --glow-mint: oklch(0.93 0.07 170 / 0.55);
+  --glow-slate: oklch(0.88 0.05 255 / 0.6);
+  --glass: oklch(1 0 0 / 0.72);
+  --tint-mint: oklch(0.95 0.05 170);
+  --tint-mint-foreground: oklch(0.45 0.1 170);
+  --tint-blue: oklch(0.95 0.035 258);
+  --tint-amber: oklch(0.96 0.05 80);
+  --tint-amber-foreground: oklch(0.5 0.12 65);
   --border: oklch(0.925 0.01 258);
   --input: oklch(0.925 0.01 258);
   --destructive: oklch(0.577 0.245 27.325);
@@ -108,6 +123,14 @@
 
 .dark {
   --success: oklch(0.7 0.15 155);
+  --glow-mint: oklch(0.4 0.08 170 / 0.25);
+  --glow-slate: oklch(0.4 0.06 255 / 0.3);
+  --glass: oklch(0.208 0.042 265.755 / 0.7);
+  --tint-mint: oklch(0.3 0.05 170);
+  --tint-mint-foreground: oklch(0.85 0.1 170);
+  --tint-blue: oklch(0.3 0.05 258);
+  --tint-amber: oklch(0.32 0.05 70);
+  --tint-amber-foreground: oklch(0.85 0.12 75);
   --warning: oklch(0.78 0.15 70);
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
@@ -152,4 +175,25 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+}
+
+@utility hero-glow {
+  background:
+    radial-gradient(40rem 26rem at 30% 10%, var(--glow-mint), transparent 70%),
+    radial-gradient(44rem 30rem at 72% 25%, var(--glow-slate), transparent 70%);
+}
+@utility glass-card {
+  background: var(--glass);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: var(--shadow-float);
+  border: 1px solid oklch(1 0 0 / 0.6);
+}
+@utility tactile {
+  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  &:hover { transform: translateY(-1px); }
+  &:active { transform: translateY(1px) scale(0.985); }
+}
+@utility lift {
+  transition: transform 220ms ease, box-shadow 220ms ease;
+  &:hover { transform: translateY(-3px); box-shadow: var(--shadow-float); }
 }
