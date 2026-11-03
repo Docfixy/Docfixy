@@ -14,10 +14,10 @@ export function Logo({ className = "" }: { className?: string }) {
 }
 
 const NAV = [
-  { to: "/how-it-works", label: "How it works" },
-  { to: "/batch", label: "Batch" },
-  { to: "/pricing", label: "Pricing" },
-  { to: "/faq", label: "FAQ" },
+  { to: "/", hash: "how-it-works", label: "How it works" },
+  { to: "/batch", hash: undefined, label: "Batch" },
+  { to: "/", hash: "pricing", label: "Pricing" },
+  { to: "/", hash: "faq", label: "FAQ" },
 ] as const;
 
 export function Header() {
@@ -31,7 +31,7 @@ export function Header() {
         </Link>
         <nav className="hidden items-center gap-1 rounded-xl bg-muted/70 p-1 md:flex">
           {NAV.map((n) => (
-            <Link key={n.to} to={n.to}
+            <Link key={n.label} to={n.to} hash={n.hash} activeOptions={{ includeHash: true, exact: true }}
               className="rounded-lg px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
               activeProps={{ className: "bg-card !text-foreground shadow-[var(--shadow-card)]" }}>
               {n.label}
@@ -39,8 +39,8 @@ export function Header() {
           ))}
         </nav>
         <div className="hidden items-center gap-1.5 md:flex">
-          <Link to="/pricing" className="tactile rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground">Sign in</Link>
-          <Link to="/pricing" className="tactile rounded-xl bg-foreground px-4 py-2 text-sm font-semibold text-background hover:opacity-90">Go Premium</Link>
+          <Link to="/" hash="pricing" className="tactile rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground">Sign in</Link>
+          <Link to="/" hash="pricing" className="tactile rounded-xl bg-foreground px-4 py-2 text-sm font-semibold text-background hover:opacity-90">Go Premium</Link>
         </div>
         <button aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}
           className="tactile grid h-10 w-10 place-items-center rounded-xl hover:bg-muted md:hidden">
@@ -50,12 +50,12 @@ export function Header() {
       {open && (
         <div className="glass-card mx-auto mt-2 max-w-6xl rounded-2xl p-2 md:hidden">
           {NAV.map((n) => (
-            <Link key={n.to} to={n.to} onClick={() => setOpen(false)}
+            <Link key={n.label} to={n.to} hash={n.hash} activeOptions={{ includeHash: true, exact: true }} onClick={() => setOpen(false)}
               className="block rounded-xl px-4 py-3 font-medium hover:bg-muted" activeProps={{ className: "bg-muted text-primary" }}>{n.label}</Link>
           ))}
           <div className="mt-2 grid grid-cols-2 gap-2 border-t pt-2">
-            <Link to="/pricing" onClick={() => setOpen(false)} className="rounded-xl border py-3 text-center font-medium">Sign in</Link>
-            <Link to="/pricing" onClick={() => setOpen(false)} className="rounded-xl bg-foreground py-3 text-center font-semibold text-background">Go Premium</Link>
+            <Link to="/" hash="pricing" onClick={() => setOpen(false)} className="rounded-xl border py-3 text-center font-medium">Sign in</Link>
+            <Link to="/" hash="pricing" onClick={() => setOpen(false)} className="rounded-xl bg-foreground py-3 text-center font-semibold text-background">Go Premium</Link>
           </div>
         </div>
       )}

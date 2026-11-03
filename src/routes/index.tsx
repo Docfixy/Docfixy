@@ -1,7 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Briefcase, GraduationCap, Landmark } from "lucide-react";
 import { Compressor } from "@/components/Compressor";
-import { Steps, Plans, Faq } from "@/components/Sections";
+import { Steps, Plans, Faq, DayPassCompare } from "@/components/Sections";
 import { meta } from "@/components/Site";
 
 export const Route = createFileRoute("/")({
@@ -54,18 +54,18 @@ function Index() {
         </div>
       </section>
 
-      <section className="mx-auto mt-28 max-w-6xl px-5">
+      <section id="how-it-works" className="mx-auto mt-28 max-w-6xl scroll-mt-24 px-5">
         <SectionLabel n="02" title="How it works" />
         <Steps />
       </section>
-      <section className="mx-auto mt-28 max-w-6xl px-5">
+      <section id="pricing" className="mx-auto mt-28 max-w-6xl scroll-mt-24 px-5">
         <SectionLabel n="03" title="Simple pricing" />
         <Plans />
+        <DayPassCompare />
       </section>
-      <section className="mx-auto mt-28 max-w-6xl px-5">
+      <section id="faq" className="mx-auto mt-28 max-w-6xl scroll-mt-24 px-5">
         <SectionLabel n="04" title="Questions" />
         <Faq />
-        <p className="mt-6 text-center"><Link to="/faq" className="text-primary underline">See all FAQs</Link></p>
       </section>
     </main>
   );
