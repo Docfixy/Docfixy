@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { FileText, UploadCloud, Download, Lock, AlertTriangle, X } from "lucide-react";
 import { compressPdf, formatBytes, STANDARD, STRONG, getUsage, addUsage, FREE_DAILY, estimateSizes, judgeFeasibility, selectableTextChars, PORTAL_PRESETS, type Result } from "@/lib/compress";
 import { QualityPreview } from "@/components/QualityPreview";
+import { CloudImport, SaveToDrive } from "@/components/CloudButtons";
 
 const MB = 1024 * 1024;
 const FREE_MAX = 20 * MB;
@@ -86,7 +87,9 @@ export function Compressor() {
           <span className="text-lg font-semibold">Drop your PDF here or click to choose</span>
           <span className="text-sm text-muted-foreground">PDF only · up to 20 MB free</span>
         </button>
-      ) : (
+      ) : null}
+      {!file && <CloudImport multi={false} onFiles={(fs) => pick(fs[0])} />}
+      {!file ? null : (
         <div className="space-y-6">
           <div className="flex items-center gap-3 rounded-xl bg-muted p-4">
             <FileText className="h-8 w-8 shrink-0 text-primary" />

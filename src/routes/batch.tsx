@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
+import { CloudImport, SaveToDrive } from "@/components/CloudButtons";
 import { UploadCloud, FileText, Download, X, CheckCircle2, AlertTriangle, Loader2 } from "lucide-react";
 import { compressPdf, formatBytes, STANDARD, STRONG } from "@/lib/compress";
 import { meta } from "@/components/Site";
@@ -24,7 +25,7 @@ function Batch() {
 
   const patch = (id: string, p: Partial<Item>) => setItems((xs) => xs.map((x) => (x.id === id ? { ...x, ...p } : x)));
 
-  function add(list: FileList | null) {
+  function add(list: FileList | File[] | null) {
     if (!list) return;
     const pdfs = [...list].filter((f) => f.name.toLowerCase().endsWith(".pdf") && f.size <= 200 * MB);
     setItems((xs) => {
@@ -51,11 +52,14 @@ function Batch() {
     setRunning(false);
   }
 
-  async function downloadZip() {
+  async function buildZip() {
     const { default: JSZip } = await import("jszip");
     const zip = new JSZip();
     for (const it of items) if (it.out) zip.file(it.file.name.replace(/\.pdf$/i, "") + "-compressed.pdf", it.out);
-    const blob = await zip.generateAsync({ type: "blob" });
+    return zip.generateAsync({ type: "blob", mimeType: "application/zip" });
+  }
+  async function downloadZip() {
+    const blob = await buildZip();
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = "shrinkpdf-compressed.zip"; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -106,6 +110,8 @@ function Batch() {
           <span className="font-semibold">Add PDFs</span>
           <span className="text-xs text-muted-foreground">Drop several files or click to choose</span>
         </button>
+        <CloudImport multi disabled={running || items.length >= MAX_FILES} onFiles={add} />
+        {done.length > 0 && !running && <div className="mt-3"><SaveToDrive getBlob={buildZip} name="shrinkpdf-compressed.zip" label="Save ZIP to Google Drive" /></div>}
         {msg && <p className="mt-3 text-sm text-destructive">{msg}</p>}
 
         {items.length > 0 && (

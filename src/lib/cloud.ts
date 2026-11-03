@@ -1,0 +1,87 @@
+// Browser-only Google Drive / Dropbox pickers. Files travel directly between the
+// user's cloud account and their device — never through ShrinkPDF's servers.
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+const env = import.meta.env as Record<string, string | undefined>;
+export const GOOGLE_READY = !!(env["VITE_GOOGLE_API_KEY"] && env["VITE_GOOGLE_CLIENT_ID"]);
+export const DROPBOX_READY = !!env["VITE_DROPBOX_APP_KEY"];
+
+const w = () => window as any;
+const loaded = new Map<string, Promise<void>>();
+function loadScript(src: string, attrs: Record<string, string> = {}) {
+  if (!loaded.has(src)) {
+    loaded.set(src, new Promise((res, rej) => {
+      const s = document.createElement("script");
+      s.src = src; s.async = true;
+      Object.entries(attrs).forEach(([k, v]) => s.setAttribute(k, v));
+      s.onload = () => res(); s.onerror = () => rej(new Error("Couldn't load " + src));
+      document.head.appendChild(s);
+    }));
+  }
+  return loaded.get(src)!;
+}
+
+// ---- Dropbox (Chooser) ----
+export async function pickFromDropbox(multi: boolean): Promise<File[]> {
+  if (!DROPBOX_READY) throw new Error("Dropbox import isn't set up yet.");
+  await loadScript("https://www.dropbox.com/static/api/2/dropins.js", { id: "dropboxjs", "data-app-key": env["VITE_DROPBOX_APP_KEY"]! });
+  const picked: { link: string; name: string }[] = await new Promise((res) =>
+    w().Dropbox.choose({ linkType: "direct", extensions: [".pdf"], multiselect: multi, success: res, cancel: () => res([]) }));
+  return Promise.all(picked.map(async (f) => new File([await (await fetch(f.link)).blob()], f.name, { type: "application/pdf" })));
+}
+
+// ---- Google Drive (Picker + upload) ----
+const SCOPE = "https://www.googleapis.com/auth/drive.file";
+let token: { value: string; exp: number } | null = null;
+
+async function googleToken(): Promise<string> {
+  if (token && token.exp > Date.now()) return token.value;
+  await loadScript("https://accounts.google.com/gsi/client");
+  return new Promise((res, rej) => {
+    const client = w().google.accounts.oauth2.initTokenClient({
+      client_id: env["VITE_GOOGLE_CLIENT_ID"], scope: SCOPE,
+      callback: (r: any) => {
+        if (r.error) return rej(new Error("Google sign-in was cancelled."));
+        token = { value: r.access_token, exp: Date.now() + (r.expires_in - 60) * 1000 };
+        res(r.access_token);
+      },
+    });
+    client.requestAccessToken();
+  });
+}
+
+export async function pickFromDrive(multi: boolean): Promise<File[]> {
+  if (!GOOGLE_READY) throw new Error("Google Drive import isn't set up yet.");
+  await loadScript("https://apis.google.com/js/api.js");
+  await new Promise<void>((r) => w().gapi.load("picker", () => r()));
+  const t = await googleToken();
+  const g = w().google;
+  const docs: { id: string; name: string }[] = await new Promise((res) => {
+    const view = new g.picker.DocsView(g.picker.ViewId.DOCS).setMimeTypes("application/pdf");
+    let b = new g.picker.PickerBuilder().addView(view).setOAuthToken(t).setDeveloperKey(env["VITE_GOOGLE_API_KEY"])
+      .setCallback((d: any) => {
+        if (d.action === g.picker.Action.PICKED) res(d.docs);
+        else if (d.action === g.picker.Action.CANCEL) res([]);
+      });
+    if (env["VITE_GOOGLE_APP_ID"]) b = b.setAppId(env["VITE_GOOGLE_APP_ID"]);
+    if (multi) b = b.enableFeature(g.picker.Feature.MULTISELECT_ENABLED);
+    b.build().setVisible(true);
+  });
+  return Promise.all(docs.map(async (d) => {
+    const r = await fetch(`https://www.googleapis.com/drive/v3/files/${d.id}?alt=media`, { headers: { Authorization: `Bearer ${t}` } });
+    if (!r.ok) throw new Error("Couldn't download " + d.name);
+    return new File([await r.blob()], d.name, { type: "application/pdf" });
+  }));
+}
+
+export async function saveToDrive(data: Blob, name: string): Promise<void> {
+  if (!GOOGLE_READY) throw new Error("Google Drive saving isn't set up yet.");
+  const t = await googleToken();
+  const form = new FormData();
+  form.append("metadata", new Blob([JSON.stringify({ name, mimeType: data.type })], { type: "application/json" }));
+  form.append("file", data);
+  const r = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", {
+    method: "POST", headers: { Authorization: `Bearer ${t}` }, body: form,
+  });
+  if (!r.ok) throw new Error("Couldn't save to Google Drive.");
+}
