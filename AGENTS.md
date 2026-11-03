@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- PDF compression runs fully in the browser (src/lib/compress.ts, pdfjs + pdf-lib, loaded dynamically); PDFs must never be sent to the server — privacy is the product's promise.
