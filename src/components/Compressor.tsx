@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { FileText, UploadCloud, Download, Lock, AlertTriangle, X } from "lucide-react";
-import { compressPdf, formatBytes, STANDARD, STRONG, getUsage, addUsage, FREE_DAILY, estimateSizes, judgeFeasibility, type Result } from "@/lib/compress";
+import { compressPdf, formatBytes, STANDARD, STRONG, getUsage, addUsage, FREE_DAILY, estimateSizes, judgeFeasibility, selectableTextChars, PORTAL_PRESETS, type Result } from "@/lib/compress";
 import { QualityPreview } from "@/components/QualityPreview";
 
 const MB = 1024 * 1024;
@@ -114,6 +114,20 @@ export function Compressor() {
                   ))}
                 </div>
               </div>
+              <div>
+                <p className="mb-2 text-sm font-semibold">Upload portal presets</p>
+                <div className="flex flex-wrap gap-2">
+                  {PORTAL_PRESETS.map((p) => {
+                    const on = mode === "target" && target === p.mb;
+                    return (
+                      <button key={p.label} disabled={busy} onClick={() => { setMode("target"); setTarget(p.mb); }}
+                        className={`rounded-lg border px-3 py-2 text-sm ${on ? "border-primary bg-accent font-semibold text-primary" : "hover:bg-accent"}`}>
+                        {p.label} <span className="text-muted-foreground">· {p.mb} MB</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
               {mode === "target" && (
                 <div>
                   <p className="mb-2 text-sm font-semibold">Make it smaller than</p>
@@ -196,6 +210,7 @@ export function Compressor() {
                   {result.note === "best-effort" && `We couldn't reach ${targetMb} MB while keeping it readable, so here's the smallest readable version instead.`}
                 </p>
               )}
+              <AtsBadge original={file} compressed={result.bytes} />
               <QualityPreview original={file} compressed={result.bytes} />
               <a href={url} download={file.name.replace(/\.pdf$/i, "") + "-compressed.pdf"}
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground hover:bg-primary/90">
