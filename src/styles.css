@@ -171,43 +171,22 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    background-image: radial-gradient(70rem 40rem at 100% -10%, var(--glow-slate), transparent 60%), radial-gradient(50rem 36rem at -10% 0%, var(--glow-mint), transparent 60%);
-    background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
   }
   ::selection { background: color-mix(in oklab, var(--primary) 20%, transparent); }
 }
 
-@utility hero-glow {
-  background:
-    radial-gradient(34rem 22rem at 18% 18%, var(--glow-mint), transparent 70%),
-    radial-gradient(40rem 28rem at 78% 30%, var(--glow-slate), transparent 70%),
-    radial-gradient(26rem 18rem at 55% 70%, oklch(0.9 0.06 290 / 0.35), transparent 70%);
-  filter: saturate(115%);
-}
-@utility grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
-  opacity: 0.06;
-  mix-blend-mode: multiply;
-}
 @utility glass-card {
-  background: var(--glass);
-  backdrop-filter: blur(20px) saturate(160%);
-  box-shadow: var(--shadow-float);
-  border: 1px solid oklch(1 0 0 / 0.6);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border);
 }
 @utility tactile {
-  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  transition: transform 160ms ease, background-color 160ms ease;
   &:hover { transform: translateY(-1px); }
   &:active { transform: translateY(1px) scale(0.985); }
 }
 @utility lift {
   transition: transform 220ms ease, box-shadow 220ms ease;
-  &:hover { transform: translateY(-3px); box-shadow: var(--shadow-float); }
-}
-
-@utility dot-grid {
-  background-image: radial-gradient(color-mix(in oklab, var(--foreground) 14%, transparent) 1px, transparent 1px);
-  background-size: 22px 22px;
-  mask-image: radial-gradient(60% 55% at 50% 30%, black, transparent);
+  &:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
 }
