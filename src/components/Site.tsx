@@ -23,39 +23,41 @@ const NAV = [
 export function Header() {
   const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-30 px-3 pt-3 sm:px-5">
-      <div className="glass-card mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl pl-3 pr-2 sm:pl-4">
-        <Link to="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
-          <Logo className="h-8 w-8" />
-          <span className="text-[17px] font-semibold tracking-[-0.02em]">Shrink<span className="text-muted-foreground">PDF</span></span>
-        </Link>
-        <nav className="hidden items-center gap-1 rounded-xl bg-muted/70 p-1 md:flex">
-          {NAV.map((n) => (
-            <Link key={n.label} to={n.to} {...("hash" in n ? { hash: n.hash } : {})} activeOptions={{ includeHash: true, exact: true }}
-              className="rounded-lg px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-              activeProps={{ className: "bg-card !text-foreground shadow-[var(--shadow-card)]" }}>
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="hidden items-center gap-1.5 md:flex">
-          <Link to="/" hash="pricing" className="tactile rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground">Sign in</Link>
-          <Link to="/" hash="pricing" className="tactile rounded-xl bg-foreground px-4 py-2 text-sm font-semibold text-background hover:opacity-90">Go Premium</Link>
+    <header className="sticky top-0 z-30 border-b bg-card/95 supports-[backdrop-filter]:bg-card/85 supports-[backdrop-filter]:backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+        <div className="flex items-center gap-10">
+          <Link to="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
+            <Logo className="h-7 w-7" />
+            <span className="text-[16px] font-bold tracking-[-0.02em]">ShrinkPDF</span>
+          </Link>
+          <nav className="hidden items-center gap-7 md:flex">
+            {NAV.map((n) => (
+              <Link key={n.label} to={n.to} {...("hash" in n ? { hash: n.hash } : {})} activeOptions={{ includeHash: true, exact: true }}
+                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                activeProps={{ className: "!text-foreground" }}>
+                {n.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+        <div className="hidden items-center gap-2 md:flex">
+          <Link to="/" hash="pricing" className="tactile rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground">Sign in</Link>
+          <Link to="/" hash="pricing" className="tactile inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90">Get Premium</Link>
         </div>
         <button aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}
-          className="tactile grid h-10 w-10 place-items-center rounded-xl hover:bg-muted md:hidden">
+          className="tactile grid h-10 w-10 place-items-center rounded-md hover:bg-muted md:hidden">
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
       {open && (
-        <div className="glass-card mx-auto mt-2 max-w-6xl rounded-2xl p-2 md:hidden">
+        <div className="border-t bg-card px-5 pb-4 pt-2 md:hidden">
           {NAV.map((n) => (
             <Link key={n.label} to={n.to} {...("hash" in n ? { hash: n.hash } : {})} activeOptions={{ includeHash: true, exact: true }} onClick={() => setOpen(false)}
-              className="block rounded-xl px-4 py-3 font-medium hover:bg-muted" activeProps={{ className: "bg-muted text-primary" }}>{n.label}</Link>
+              className="block border-b py-3 text-[15px] font-medium last-of-type:border-b-0" activeProps={{ className: "text-primary" }}>{n.label}</Link>
           ))}
-          <div className="mt-2 grid grid-cols-2 gap-2 border-t pt-2">
-            <Link to="/" hash="pricing" onClick={() => setOpen(false)} className="rounded-xl border py-3 text-center font-medium">Sign in</Link>
-            <Link to="/" hash="pricing" onClick={() => setOpen(false)} className="rounded-xl bg-foreground py-3 text-center font-semibold text-background">Go Premium</Link>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <Link to="/" hash="pricing" onClick={() => setOpen(false)} className="rounded-md border py-2.5 text-center text-sm font-semibold">Sign in</Link>
+            <Link to="/" hash="pricing" onClick={() => setOpen(false)} className="rounded-md bg-primary py-2.5 text-center text-sm font-semibold text-primary-foreground">Get Premium</Link>
           </div>
         </div>
       )}
@@ -65,7 +67,7 @@ export function Header() {
 
 export function Footer() {
   return (
-    <footer className="mt-32 border-t">
+    <footer className="mt-32 border-t bg-card">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:justify-between">
         <p>© {new Date().getFullYear()} ShrinkPDF. Files are processed on your device.</p>
         <div className="flex gap-5">
