@@ -12,9 +12,6 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <main className="relative">
-      <div aria-hidden className="hero-glow pointer-events-none absolute inset-x-0 -top-20 -z-10 h-[52rem]" />
-      <div aria-hidden className="grain pointer-events-none fixed inset-0 -z-10" />
-      <div aria-hidden className="dot-grid pointer-events-none absolute inset-x-0 -top-20 -z-10 h-[44rem]" />
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-12 pb-8 sm:pt-20 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
         <div>
           <p className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
@@ -36,8 +33,7 @@ function Index() {
             ))}
           </dl>
         </div>
-        <div className="relative">
-          <div aria-hidden className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-gradient-to-b from-card/70 to-transparent" />
+        <div>
           <Compressor />
         </div>
       </section>
