@@ -17,10 +17,10 @@ function Index() {
           <p className="mb-4 inline-flex items-center gap-2 rounded-md border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground">
             <ShieldCheck className="h-3.5 w-3.5 text-success" /> Processed on your device — never uploaded
           </p>
-          <h1 className="text-[2.25rem] font-bold leading-[1.1] tracking-[-0.035em] sm:text-5xl">
+          <h1 className="text-[2.25rem] font-bold leading-[1.1] tracking-[-0.035em] text-balance sm:text-5xl">
             Compress a PDF to the size you need
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-[17px] leading-relaxed text-muted-foreground">
+          <p className="mx-auto mt-4 max-w-xl text-[17px] leading-relaxed text-muted-foreground text-pretty">
             Set a limit like 2 MB for a job portal or 5 MB for a tax form. ShrinkPDF keeps text sharp and selectable, and tells you honestly when a limit isn't reachable.
           </p>
         </div>
