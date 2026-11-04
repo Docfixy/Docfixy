@@ -101,7 +101,7 @@ function Batch() {
         <Card label="Total saved" value={before ? `${formatBytes(before - after)} (${Math.round((1 - after / before) * 100)}%)` : "—"} />
       </div>
 
-      <div className="rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6">
+      <div className="rounded-xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6">
         <div className="mb-5 flex flex-wrap items-center gap-2">
           {(["best", "balanced", "smallest", "target"] as const).map((k) => (
             <button key={k} disabled={running} onClick={() => setMode(k)}
@@ -166,7 +166,7 @@ function Batch() {
 
 function Card({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)]">
+    <div className="rounded-xl border bg-card p-5 shadow-[var(--shadow-card)]">
       <p className="text-sm text-muted-foreground">{label}</p>
       <p className="mt-1 text-2xl font-bold">{value}</p>
     </div>

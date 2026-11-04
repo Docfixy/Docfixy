@@ -145,15 +145,15 @@ export function Compressor() {
                 <div>
                   <p className="mb-2 text-sm font-semibold">Make it smaller than</p>
                   <div className="flex flex-wrap items-center gap-3">
-                  <div role="radiogroup" className="inline-flex flex-wrap rounded-full bg-muted p-1">
+                  <div role="radiogroup" className="inline-flex flex-wrap rounded-lg border bg-muted p-1">
                     {[...TARGETS].sort((a, b) => a - b).map((t) => (
                       <button key={t} role="radio" aria-checked={target === t} disabled={busy} onClick={() => setTarget(t)}
-                        className={`tactile rounded-full px-4 py-1.5 text-sm font-medium ${target === t ? "bg-card text-primary shadow-[var(--shadow-card)]" : "text-muted-foreground hover:text-foreground"}`}>
+                        className={`tactile rounded-md px-4 py-1.5 text-sm font-medium ${target === t ? "bg-card text-primary shadow-[var(--shadow-card)]" : "text-muted-foreground hover:text-foreground"}`}>
                         Under {t} MB
                       </button>
                     ))}
                     <button role="radio" aria-checked={target === "custom"} disabled={busy} onClick={() => setTarget("custom")}
-                      className={`tactile rounded-full px-4 py-1.5 text-sm font-medium ${target === "custom" ? "bg-card text-primary shadow-[var(--shadow-card)]" : "text-muted-foreground hover:text-foreground"}`}>
+                      className={`tactile rounded-md px-4 py-1.5 text-sm font-medium ${target === "custom" ? "bg-card text-primary shadow-[var(--shadow-card)]" : "text-muted-foreground hover:text-foreground"}`}>
                       Custom
                     </button>
                   </div>
