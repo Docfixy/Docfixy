@@ -12,39 +12,26 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <main className="relative">
-      <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-12 pb-8 sm:pt-20 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
-        <div>
-          <p className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-            <span className="relative flex h-2 w-2"><span className="absolute inset-0 animate-ping rounded-full bg-success/60" /><span className="relative h-2 w-2 rounded-full bg-success" /></span>
-            Private by design — files never leave your device
-          </p>
-          <h1 className="text-[2.6rem] font-bold leading-[1.05] tracking-[-0.035em] sm:text-6xl">
-            Compress your PDF to <span className="text-primary">the exact size</span> you need.
+      <section className="mx-auto max-w-6xl px-5 pt-10 pb-4 sm:pt-12">
+        <div className="mx-auto mb-7 max-w-2xl text-center">
+          <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">
+            Compress PDF
           </h1>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
-            Choose 1, 2, 5 or 10 MB and get a sharp, readable file that meets the limit — processed privately in your browser.
+          <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+            A smaller file. The quality you need. Choose your size after adding a PDF.
           </p>
-          <dl className="mt-10 grid max-w-md grid-cols-3 divide-x border-y py-4">
-            {([["100% private", "Nothing is uploaded"], ["Exact targets", "1 to 10 MB or custom"], ["Text preserved", "Stays selectable"]] as const).map(([v, l]) => (
-              <div key={l} className="px-4 first:pl-0">
-                <dt className="text-sm font-semibold tracking-tight">{v}</dt>
-                <dd className="mt-0.5 text-xs text-muted-foreground">{l}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
-        <div>
+        <div className="mx-auto max-w-3xl">
           <Compressor />
         </div>
       </section>
 
-      <section className="mx-auto mt-20 max-w-6xl px-5">
-        <SectionLabel n="01" title="Built for real-world uploads" />
+      <section className="mx-auto mt-10 max-w-5xl px-5 sm:mt-12">
         <div className="grid gap-4 sm:grid-cols-3">
         {([[Briefcase, "Job applications", "Resumes & cover letters", "bg-tint-blue text-primary"], [Landmark, "Government forms", "IRS, visas & benefits", "bg-tint-mint text-tint-mint-foreground"], [GraduationCap, "School submissions", "Assignments & transcripts", "bg-tint-amber text-tint-amber-foreground"]] as const).map(([I, t, d, tint]) => (
-          <div key={t} className="glass-card lift flex items-center gap-4 rounded-2xl px-5 py-4">
-            <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${tint}`}><I className="h-5 w-5" /></span>
-            <span><span className="block font-semibold tracking-tight">{t}</span><span className="block text-sm text-muted-foreground">{d}</span></span>
+          <div key={t} className="flex items-center justify-center gap-3 py-4">
+            <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${tint}`}><I className="h-5 w-5" /></span>
+            <span><span className="block text-sm font-semibold">{t}</span><span className="mt-1 block text-xs text-muted-foreground">{d}</span></span>
           </div>
         ))}
         </div>
@@ -70,7 +57,7 @@ function Index() {
 function SectionLabel({ n, title }: { n: string; title: string }) {
   return (
     <div className="mb-8 flex items-end justify-between gap-6 border-b pb-4">
-      <h2 className="text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">{title}</h2>
+      <h2 className="text-3xl font-semibold sm:text-4xl">{title}</h2>
       <span className="font-mono text-sm text-muted-foreground">{n}</span>
     </div>
   );
