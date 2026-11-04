@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Briefcase, GraduationCap, Landmark } from "lucide-react";
+import { Briefcase, GraduationCap, Landmark, ShieldCheck } from "lucide-react";
 import { Compressor } from "@/components/Compressor";
 import { Steps, Plans, Faq, DayPassCompare } from "@/components/Sections";
 import { meta } from "@/components/Site";
@@ -12,13 +12,16 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <main className="relative">
-      <section className="mx-auto max-w-6xl px-5 pt-10 pb-4 sm:pt-12">
-        <div className="mx-auto mb-7 max-w-2xl text-center">
-          <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">
-            Compress PDF
+      <section className="mx-auto max-w-6xl px-5 pt-14 pb-4 sm:pt-20">
+        <div className="mx-auto mb-10 max-w-2xl text-center">
+          <p className="mb-4 inline-flex items-center gap-2 rounded-md border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground">
+            <ShieldCheck className="h-3.5 w-3.5 text-success" /> Processed on your device — never uploaded
+          </p>
+          <h1 className="text-[2.25rem] font-bold leading-[1.1] tracking-[-0.035em] sm:text-5xl">
+            Compress a PDF to the size you need
           </h1>
-          <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-            A smaller file. The quality you need. Choose your size after adding a PDF.
+          <p className="mx-auto mt-4 max-w-xl text-[17px] leading-relaxed text-muted-foreground">
+            Set a limit like 2 MB for a job portal or 5 MB for a tax form. ShrinkPDF keeps text sharp and selectable, and tells you honestly when a limit isn't reachable.
           </p>
         </div>
         <div className="mx-auto max-w-3xl">
@@ -26,39 +29,39 @@ function Index() {
         </div>
       </section>
 
-      <section className="mx-auto mt-10 max-w-5xl px-5 sm:mt-12">
-        <div className="grid gap-4 sm:grid-cols-3">
-        {([[Briefcase, "Job applications", "Resumes & cover letters", "bg-tint-blue text-primary"], [Landmark, "Government forms", "IRS, visas & benefits", "bg-tint-mint text-tint-mint-foreground"], [GraduationCap, "School submissions", "Assignments & transcripts", "bg-tint-amber text-tint-amber-foreground"]] as const).map(([I, t, d, tint]) => (
-          <div key={t} className="flex items-center justify-center gap-3 py-4">
-            <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${tint}`}><I className="h-5 w-5" /></span>
-            <span><span className="block text-sm font-semibold">{t}</span><span className="mt-1 block text-xs text-muted-foreground">{d}</span></span>
+      <section className="mx-auto mt-12 max-w-3xl px-5">
+        <div className="grid divide-y rounded-xl border bg-card sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        {([[Briefcase, "Job applications", "Resumes & cover letters"], [Landmark, "Government forms", "IRS, visas & benefits"], [GraduationCap, "School submissions", "Assignments & transcripts"]] as const).map(([I, t, d]) => (
+          <div key={t} className="flex items-center gap-3 px-5 py-4">
+            <I className="h-5 w-5 shrink-0 text-primary" strokeWidth={1.75} />
+            <span><span className="block text-sm font-semibold">{t}</span><span className="mt-0.5 block text-xs text-muted-foreground">{d}</span></span>
           </div>
         ))}
         </div>
       </section>
 
       <section id="how-it-works" className="mx-auto mt-28 max-w-6xl scroll-mt-24 px-5">
-        <SectionLabel n="02" title="How it works" />
+        <SectionLabel eyebrow="How it works" title="Three steps, all in your browser" />
         <Steps />
       </section>
       <section id="pricing" className="mx-auto mt-28 max-w-6xl scroll-mt-24 px-5">
-        <SectionLabel n="03" title="Simple pricing" />
+        <SectionLabel eyebrow="Pricing" title="Free for occasional use. Premium when you need more." />
         <Plans />
         <DayPassCompare />
       </section>
       <section id="faq" className="mx-auto mt-28 max-w-6xl scroll-mt-24 px-5">
-        <SectionLabel n="04" title="Questions" />
+        <SectionLabel eyebrow="FAQ" title="Common questions" />
         <Faq />
       </section>
     </main>
   );
 }
 
-function SectionLabel({ n, title }: { n: string; title: string }) {
+function SectionLabel({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
-    <div className="mb-8 flex items-end justify-between gap-6 border-b pb-4">
-      <h2 className="text-3xl font-semibold sm:text-4xl">{title}</h2>
-      <span className="font-mono text-sm text-muted-foreground">{n}</span>
+    <div className="mx-auto mb-10 max-w-2xl text-center">
+      <p className="text-sm font-semibold text-primary">{eyebrow}</p>
+      <h2 className="mt-2 text-2xl font-bold leading-tight sm:text-3xl">{title}</h2>
     </div>
   );
 }

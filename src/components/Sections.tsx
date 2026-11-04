@@ -10,9 +10,9 @@ export function Steps() {
   return (
     <div className="grid gap-6 sm:grid-cols-3">
       {s.map(([Icon, t, d], i) => (
-        <div key={t} className="glass-card lift rounded-xl p-7">
-          <div className="mb-10 flex items-start justify-between">
-            <span className="grid h-11 w-11 place-items-center rounded-xl bg-tint-blue text-primary"><Icon className="h-5 w-5" /></span>
+        <div key={t} className="rounded-xl border bg-card p-6">
+          <div className="mb-6 flex items-start justify-between">
+            <span className="grid h-10 w-10 place-items-center rounded-lg bg-accent text-primary"><Icon className="h-5 w-5" /></span>
             <span className="font-mono text-sm text-muted-foreground">0{i + 1}</span>
           </div>
           <h3 className="text-lg font-semibold tracking-tight">{t}</h3>
@@ -42,7 +42,7 @@ export function Plans() {
         <button disabled className="mt-3 w-full rounded-xl border py-3 font-semibold opacity-70">Coming soon</button>
       </div>
       <div className="relative rounded-xl border-2 border-primary bg-card p-8 shadow-[var(--shadow-card)]">
-        <span className="absolute -top-3 right-6 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">Premium</span>
+        <span className="absolute -top-3 right-6 rounded-md bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">Premium</span>
         <h3 className="text-lg font-semibold">Premium</h3>
         <p className="mt-2 font-display text-4xl font-bold">$5.99<span className="text-base font-normal text-muted-foreground">/month</span></p>
         <ul className="mt-6 space-y-3">{pro.map((f) => <li key={f} className="flex gap-2"><Check className="h-5 w-5 text-primary" />{f}</li>)}</ul>
@@ -66,7 +66,7 @@ export function Faq() {
     <div className="mx-auto max-w-3xl divide-y rounded-xl border bg-card">
       {FAQS.map(([q, a]) => (
         <details key={q} className="group p-5">
-          <summary className="cursor-pointer list-none font-semibold marker:hidden">{q}</summary>
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold marker:hidden">{q}<span className="text-muted-foreground transition-transform group-open:rotate-45">+</span></summary>
           <p className="mt-2 text-muted-foreground">{a}</p>
         </details>
       ))}
