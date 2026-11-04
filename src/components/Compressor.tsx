@@ -4,6 +4,7 @@ import { FileText, UploadCloud, Download, Lock, AlertTriangle, X } from "lucide-
 import { compressPdf, formatBytes, PRESETS, inspectPdf, judgeIntegrity, type Check, getUsage, addUsage, FREE_DAILY, estimateSizes, judgeFeasibility, PORTAL_PRESETS, type Result } from "@/lib/compress";
 import { QualityPreview } from "@/components/QualityPreview";
 import { CloudImport, SaveToDrive } from "@/components/CloudButtons";
+import { Button } from "@/components/ui/button";
 
 const MB = 1024 * 1024;
 const FREE_MAX = 20 * MB;
@@ -73,25 +74,23 @@ export function Compressor() {
   }
 
   return (
-    <div className="glass-card rounded-3xl p-4 sm:p-6">
+    <div className="rounded-lg border bg-card p-4 shadow-[var(--shadow-card)] sm:p-6">
       {!file ? (
-        <button
-          type="button"
-          onClick={() => input.current?.click()}
+        <div
           onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
           onDragLeave={() => setDrag(false)}
           onDrop={(e) => { e.preventDefault(); setDrag(false); pick(e.dataTransfer.files[0]); }}
-          className={`group flex w-full flex-col items-center gap-3 rounded-2xl border-2 border-dashed px-6 py-14 transition-all ${drag ? "scale-[1.01] border-primary bg-accent" : "border-primary/30 bg-background/60 hover:border-primary/70 hover:bg-accent/60"}`}
+          className={`flex min-h-64 w-full flex-col items-center justify-center rounded-lg border-2 border-dashed px-4 py-8 text-center transition-colors sm:min-h-72 ${drag ? "border-primary bg-accent" : "border-primary/30 bg-tint-blue/40"}`}
         >
-          <span className="grid h-16 w-16 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-[var(--shadow-float)] transition-transform group-hover:-translate-y-1">
-            <UploadCloud className="h-8 w-8" strokeWidth={1.75} />
+          <span className="mb-5 grid h-14 w-14 place-items-center rounded-lg border border-primary/15 bg-card text-primary">
+            <UploadCloud className="h-7 w-7" strokeWidth={1.5} />
           </span>
-          <span className="mt-1 text-lg font-semibold tracking-tight">Drop your PDF here or click to choose</span>
-          <span className="text-sm text-muted-foreground">PDF only · up to 20 MB free</span>
-          <span className="mt-3 inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs text-muted-foreground shadow-sm">
-            <span className="font-medium text-foreground">Example:</span> Resume.pdf 12.4 MB <span className="text-primary">→</span> <span className="font-semibold text-success">1.8 MB (−85%)</span>
-          </span>
-        </button>
+          <p className="text-lg font-semibold">Drop your PDF here</p>
+          <p className="mt-2 text-sm text-muted-foreground">PDF files up to 20 MB</p>
+          <Button type="button" size="lg" onClick={() => input.current?.click()} className="mt-6 h-11 gap-2 px-7">
+            <FileText /> Choose PDF
+          </Button>
+        </div>
       ) : null}
       {!file && <CloudImport multi={false} onFiles={(fs) => pick(fs[0])} />}
       {!file ? null : (
@@ -242,7 +241,7 @@ export function Compressor() {
         </div>
       )}
       {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground sm:justify-between">
         <span className="flex items-center gap-1"><Lock className="h-3.5 w-3.5" /> Your PDF never leaves your device</span>
         <span>{Math.min(used, FREE_DAILY)} of {FREE_DAILY} free compressions used today</span>
       </div>
