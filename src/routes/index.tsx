@@ -3,11 +3,11 @@ import { Briefcase, GraduationCap, Landmark, ShieldCheck } from "lucide-react";
 import { Compressor } from "@/components/Compressor";
 import { AD_SLOTS, AdSlot } from "@/components/AccountBits";
 import { Steps, Plans, Faq, DayPassCompare } from "@/components/Sections";
-import { meta } from "@/components/Site";
+import { seoHead, SITE_URL } from "@/components/Site";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
-  head: () => ({ meta: meta("DocFixy — Compress a PDF to a target size", "Make your PDF smaller for job applications, school portals and government forms. Pick under 10, 5, 2 or 1 MB. Files never leave your device.") }),
+  head: () => seoHead("/", "DocFixy — Compress a PDF to a target size", "Make your PDF smaller for job applications, school portals and government forms. Pick under 10, 5, 2 or 1 MB. Files never leave your device.", [{ "@context": "https://schema.org", "@type": "WebApplication", name: "DocFixy", url: SITE_URL, applicationCategory: "UtilitiesApplication", operatingSystem: "Any (web browser)", description: "Compress a PDF to a target size in your browser. Files never leave your device.", offers: [{ "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" }, { "@type": "Offer", name: "24-hour Day Pass", price: "1.99", priceCurrency: "USD" }, { "@type": "Offer", name: "Premium monthly", price: "5.99", priceCurrency: "USD" }] }, { "@context": "https://schema.org", "@type": "Organization", name: "DocFixy", url: SITE_URL, email: "support@docfixy.com" }]),
   component: Index,
 });
 

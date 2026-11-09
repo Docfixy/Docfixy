@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Page, meta } from "@/components/Site";
+import { Page, seoHead } from "@/components/Site";
 
 export const Route = createFileRoute("/terms")({
   staticData: { sitemap: true },
-  head: () => ({ meta: meta("Terms of Service — DocFixy", "The terms for using DocFixy's free plan, 24-hour Day Pass and Premium subscription.") }),
+  head: () => seoHead("/terms", "Terms of Service — DocFixy", "The terms for using DocFixy's free plan, 24-hour Day Pass and Premium subscription."),
   component: () => (
     <Page title="Terms of Service">
       <p><em>Last updated: November 9, 2026</em></p>

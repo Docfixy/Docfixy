@@ -6,11 +6,11 @@ import { useRef, useState } from "react";
 import { CloudImport, SaveToDrive } from "@/components/CloudButtons";
 import { UploadCloud, FileText, Download, X, CheckCircle2, Loader2, RotateCcw } from "lucide-react";
 import { compressPdf, formatBytes, PRESETS, LEVEL_LABEL } from "@/lib/compress";
-import { meta } from "@/components/Site";
+import { seoHead } from "@/components/Site";
 
 export const Route = createFileRoute("/batch")({
   staticData: { sitemap: true },
-  head: () => ({ meta: meta("Batch PDF Compression — DocFixy", "Batch-compress PDFs (3 free, 20 with Premium), compress them all in your browser and download everything as one ZIP.") }),
+  head: () => seoHead("/batch", "Batch PDF Compression — DocFixy", "Batch-compress PDFs (3 free, 20 with Premium), compress them all in your browser and download everything as one ZIP."),
   component: Batch,
 });
 
