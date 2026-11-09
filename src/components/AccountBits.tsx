@@ -41,12 +41,14 @@ export function PassBanner() {
 export function AdSlot({ className = "" }: { className?: string }) {
   const { premium, ready } = useAccount();
   const client = import.meta.env['VITE_ADSENSE_CLIENT'] as string | undefined || "ca-pub-7619317473534677";
-  const slot = import.meta.env['VITE_ADSENSE_SLOT'] as string | undefined;
+  const slot = import.meta.env['VITE_ADSENSE_SLOT'] as string | undefined || "8096970993";
   useEffect(() => {
     if (!client || premium || !ready) return;
-    if (!document.querySelector("script[data-adsense]")) {
+    const w = window as unknown as { __adsenseLoading?: boolean };
+    if (!w.__adsenseLoading) {
+      w.__adsenseLoading = true;
       const s = document.createElement("script");
-      s.async = true; s.dataset['adsense'] = "1"; s.crossOrigin = "anonymous";
+      s.async = true; s.crossOrigin = "anonymous";
       s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`;
       document.head.appendChild(s);
     }
