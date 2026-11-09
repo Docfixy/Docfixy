@@ -18,7 +18,7 @@ type Item = { id: string; file: File; status: "queued" | "working" | "done" | "f
 type Mode = "target" | "best" | "balanced" | "smallest";
 
 function Batch() {
-  const { premium: IS_PREMIUM, consume, used } = useAccount();
+  const { premium: IS_PREMIUM, consume } = useAccount();
   const MAX_FILES = batchLimit(IS_PREMIUM);
   const [items, setItems] = useState<Item[]>([]);
   const [mode, setMode] = useState<Mode>("target");
@@ -162,6 +162,7 @@ function Batch() {
         </button>
       </div>
       <input ref={input} type="file" accept="application/pdf,.pdf" multiple hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
+      <AdSlot className="mt-6" />
     </main>
   );
 }
