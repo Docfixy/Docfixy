@@ -34,8 +34,14 @@ function loadScript(src: string, attrs: Record<string, string> = {}) {
 export async function pickFromDropbox(multi: boolean): Promise<File[]> {
   if (!DROPBOX_READY) throw new Error("Dropbox import isn't set up yet.");
   await loadScript("https://www.dropbox.com/static/api/2/dropins.js", { id: "dropboxjs", "data-app-key": DROPBOX_KEY });
-  const picked: { link: string; name: string }[] = await new Promise((res) =>
-    w().Dropbox.choose({ linkType: "direct", extensions: [".pdf"], multiselect: multi, success: res, cancel: () => res([]) }));
+  const picked: { link: string; name: string }[] = await new Promise((res) => {
+    let done = false;
+    const finish = (v: { link: string; name: string }[]) => { if (done) return; done = true; window.removeEventListener("focus", onFocus); res(v); };
+    // Closing the Dropbox window with its X doesn't always fire `cancel` — treat focus returning as a cancel.
+    const onFocus = () => setTimeout(() => finish([]), 1500);
+    setTimeout(() => window.addEventListener("focus", onFocus), 500);
+    w().Dropbox.choose({ linkType: "direct", extensions: [".pdf"], multiselect: multi, success: finish, cancel: () => finish([]) });
+  });
   return Promise.all(picked.map(async (f) => new File([await (await fetch(f.link)).blob()], f.name, { type: "application/pdf" })));
 }
 
@@ -55,6 +61,8 @@ async function googleToken(): Promise<string> {
         token = { value: r.access_token, exp: Date.now() + (r.expires_in - 60) * 1000 };
         res(r.access_token);
       },
+      // Fires when the user closes the Google popup or it fails to open.
+      error_callback: () => rej(new Error("Google sign-in was closed. Try again when you're ready.")),
     });
     client.requestAccessToken();
   });
