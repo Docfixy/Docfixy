@@ -8,7 +8,7 @@ import { isExpiringSoon } from "@/lib/plans";
 const token = import.meta.env['VITE_PAYMENTS_CLIENT_TOKEN'] as string | undefined;
 
 export function PaymentTestModeBanner() {
-  if (token?.startsWith("pk_live_")) return null;
+  if (token?.startsWith("pk_live_") || !import.meta.env.DEV) return null;
   return (
     <div className="w-full border-b bg-accent px-4 py-1.5 text-center text-xs text-muted-foreground">
       {token ? "Payments in the preview are in test mode — use card 4242 4242 4242 4242." : "Live checkout isn't set up yet. Complete go-live to accept real payments."}
