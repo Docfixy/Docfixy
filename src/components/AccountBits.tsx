@@ -5,7 +5,7 @@ import { useAccount } from "@/hooks/useAccount";
 import { formatRemaining } from "@/components/PassCountdown";
 import { isExpiringSoon } from "@/lib/plans";
 
-const token = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN as string | undefined;
+const token = import.meta.env['VITE_PAYMENTS_CLIENT_TOKEN'] as string | undefined;
 
 export function PaymentTestModeBanner() {
   if (token?.startsWith("pk_live_")) return null;
@@ -40,13 +40,13 @@ export function PassBanner() {
 /** Ad space for free visitors. Hidden for Day Pass and Premium. */
 export function AdSlot({ className = "" }: { className?: string }) {
   const { premium, ready } = useAccount();
-  const client = import.meta.env.VITE_ADSENSE_CLIENT as string | undefined;
-  const slot = import.meta.env.VITE_ADSENSE_SLOT as string | undefined;
+  const client = import.meta.env['VITE_ADSENSE_CLIENT'] as string | undefined;
+  const slot = import.meta.env['VITE_ADSENSE_SLOT'] as string | undefined;
   useEffect(() => {
     if (!client || premium || !ready) return;
     if (!document.querySelector("script[data-adsense]")) {
       const s = document.createElement("script");
-      s.async = true; s.dataset.adsense = "1"; s.crossOrigin = "anonymous";
+      s.async = true; s.dataset['adsense'] = "1"; s.crossOrigin = "anonymous";
       s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`;
       document.head.appendChild(s);
     }

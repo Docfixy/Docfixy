@@ -7,7 +7,7 @@ import { meta } from "@/components/Site";
 import { useAccount } from "@/hooks/useAccount";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { next?: string } => ({ next: typeof s.next === "string" ? s.next : undefined }),
+  validateSearch: (s: Record<string, unknown>): { next?: string | undefined } => ({ next: typeof s["next"] === "string" ? s["next"] : undefined }),
   head: () => ({ meta: meta("Sign in — ShrinkPDF", "Sign in to ShrinkPDF to use your Day Pass or Premium plan on any device.") }),
   component: AuthPage,
 });
@@ -24,7 +24,7 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (user) navigate({ to: next ? "/" : "/account", hash: next ? "pricing" : undefined, replace: true });
+    if (user) if (next) navigate({ to: "/", hash: "pricing", replace: true }); else navigate({ to: "/account", replace: true });
   }, [user, next, navigate]);
 
   async function magic(e: React.FormEvent) {

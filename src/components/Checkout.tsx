@@ -28,14 +28,14 @@ export function BuyButton({ priceId, className, children }: { priceId: PriceId; 
   const { user, plan } = useAccount();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const owned = plan === "premium" || (priceId === "premium_monthly" && plan === "premium");
+  const owned = plan === "premium";
   return (
     <>
       <button
         className={className}
         disabled={owned}
         onClick={() => {
-          if (!user) return navigate({ to: "/auth", search: { next: priceId } });
+          if (!user) { navigate({ to: "/auth", search: { next: priceId } }); return; }
           setOpen(true);
         }}
       >
