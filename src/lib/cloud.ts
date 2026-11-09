@@ -3,7 +3,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 const env = import.meta.env as Record<string, string | undefined>;
-export const GOOGLE_READY = !!(env["VITE_GOOGLE_API_KEY"] && env["VITE_GOOGLE_CLIENT_ID"]);
+let gcfg: Promise<{ apiKey: string; clientId: string; appId: string }> | null = null;
+async function google() {
+  if (!gcfg) gcfg = import("@/utils/google.functions").then((m) => m.getGoogleConfig()).catch((e) => { gcfg = null; throw e; });
+  const c = await gcfg;
+  if (!c.apiKey || !c.clientId) throw new Error("Google Drive isn't set up yet.");
+  return c;
+}
 export const DROPBOX_READY = !!env["VITE_DROPBOX_APP_KEY"];
 
 const w = () => window as any;
@@ -36,10 +42,11 @@ let token: { value: string; exp: number } | null = null;
 
 async function googleToken(): Promise<string> {
   if (token && token.exp > Date.now()) return token.value;
+  const cfg = await google();
   await loadScript("https://accounts.google.com/gsi/client");
   return new Promise((res, rej) => {
     const client = w().google.accounts.oauth2.initTokenClient({
-      client_id: env["VITE_GOOGLE_CLIENT_ID"], scope: SCOPE,
+      client_id: cfg.clientId, scope: SCOPE,
       callback: (r: any) => {
         if (r.error) return rej(new Error("Google sign-in was cancelled."));
         token = { value: r.access_token, exp: Date.now() + (r.expires_in - 60) * 1000 };
@@ -51,19 +58,19 @@ async function googleToken(): Promise<string> {
 }
 
 export async function pickFromDrive(multi: boolean): Promise<File[]> {
-  if (!GOOGLE_READY) throw new Error("Google Drive import isn't set up yet.");
+  const cfg = await google();
   await loadScript("https://apis.google.com/js/api.js");
   await new Promise<void>((r) => w().gapi.load("picker", () => r()));
   const t = await googleToken();
   const g = w().google;
   const docs: { id: string; name: string }[] = await new Promise((res) => {
     const view = new g.picker.DocsView(g.picker.ViewId.DOCS).setMimeTypes("application/pdf");
-    let b = new g.picker.PickerBuilder().addView(view).setOAuthToken(t).setDeveloperKey(env["VITE_GOOGLE_API_KEY"])
+    let b = new g.picker.PickerBuilder().addView(view).setOAuthToken(t).setDeveloperKey(cfg.apiKey)
       .setCallback((d: any) => {
         if (d.action === g.picker.Action.PICKED) res(d.docs);
         else if (d.action === g.picker.Action.CANCEL) res([]);
       });
-    if (env["VITE_GOOGLE_APP_ID"]) b = b.setAppId(env["VITE_GOOGLE_APP_ID"]);
+    b = b.setAppId(cfg.appId);
     if (multi) b = b.enableFeature(g.picker.Feature.MULTISELECT_ENABLED);
     b.build().setVisible(true);
   });
@@ -75,7 +82,7 @@ export async function pickFromDrive(multi: boolean): Promise<File[]> {
 }
 
 export async function saveToDrive(data: Blob, name: string): Promise<void> {
-  if (!GOOGLE_READY) throw new Error("Google Drive saving isn't set up yet.");
+  await google();
   const t = await googleToken();
   const form = new FormData();
   form.append("metadata", new Blob([JSON.stringify({ name, mimeType: data.type })], { type: "application/json" }));
