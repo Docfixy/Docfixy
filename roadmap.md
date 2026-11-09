@@ -1,14 +1,16 @@
 # Roadmap
 - [x] Homepage, compressor, pricing, FAQ, legal pages
 - [x] Clean restyle matching design references (all pages)
-- [ ] Accounts + server-side usage limits (Lovable Cloud)
-- [ ] $5.99 Stripe subscription
-- [ ] User dashboard (needs accounts)
+- [x] Accounts + server-side usage limits (Lovable Cloud)
+- [x] $5.99 Stripe subscription
+- [x] Account page (plan, Day Pass countdown, billing)
 - [x] Portal presets (Job Board / IRS / Email) + ATS-safe text indicator
-- [ ] $1.99 24-hour pass next to $5.99 monthly (pricing shown; checkout needs payments setup)
-- [ ] Day Pass entitlements on accounts, auto-expiry, countdown on account page
-- [ ] "Expiring soon" notice with Renew / Switch to monthly
-- [ ] Signed-out free limit enforced per device + IP (server-side counts only, no PDFs)
+- [x] $1.99 24-hour pass next to $5.99 monthly (pricing shown; checkout needs payments setup)
+- [x] Day Pass entitlements on accounts, auto-expiry, countdown on account page
+- [x] "Expiring soon" notice with Renew / Switch to monthly
+- [x] Signed-out free limit enforced per device + IP (server-side counts only, no PDFs)
 - [x] Google Drive + Dropbox import, Drive export (needs VITE_GOOGLE_API_KEY, VITE_GOOGLE_CLIENT_ID, VITE_DROPBOX_APP_KEY from user)
 - [ ] Resend emails: Day Pass 2h-left alert, receipts (needs payments + accounts)
 - [x] Batch "email me the ZIP" — dropped (privacy)
+- [x] Ad slots for free users (AdSense; needs VITE_ADSENSE_CLIENT + VITE_ADSENSE_SLOT after approval)
+- [ ] Go live with payments (user completes steps in Payments tab)
