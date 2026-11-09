@@ -10,6 +10,8 @@ async function google() {
   if (!c.apiKey || !c.clientId) throw new Error("Google Drive isn't set up yet.");
   return c;
 }
+// Prefetch so the Google sign-in popup opens right on click (browsers block delayed popups).
+if (typeof window !== "undefined") setTimeout(() => google().catch(() => {}), 1500);
 export const DROPBOX_READY = !!env["VITE_DROPBOX_APP_KEY"];
 
 const w = () => window as any;
