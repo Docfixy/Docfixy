@@ -79,7 +79,7 @@ export async function pickFromDrive(multi: boolean): Promise<File[]> {
     let b = new g.picker.PickerBuilder().addView(view).setOAuthToken(t).setDeveloperKey(cfg.apiKey)
       .setCallback((d: any) => {
         if (d.action === g.picker.Action.PICKED) res(d.docs);
-        else if (d.action === g.picker.Action.CANCEL) res([]);
+        else if (d.action === g.picker.Action.CANCEL || d.action === "cancel") res([]);
       });
     b = b.setAppId(cfg.appId);
     if (multi) b = b.enableFeature(g.picker.Feature.MULTISELECT_ENABLED);
