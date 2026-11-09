@@ -1,4 +1,6 @@
-import { batchLimit, BATCH_PREMIUM } from "@/lib/plans";
+import { batchLimit, BATCH_PREMIUM, FREE_DAILY, maxFileBytes } from "@/lib/plans";
+import { useAccount } from "@/hooks/useAccount";
+import { AdSlot } from "@/components/AccountBits";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { CloudImport, SaveToDrive } from "@/components/CloudButtons";
@@ -12,13 +14,12 @@ export const Route = createFileRoute("/batch")({
 });
 
 const MB = 1024 * 1024;
-// Payments aren't connected yet, so everyone is on the free plan.
-const IS_PREMIUM = false;
-const MAX_FILES = batchLimit(IS_PREMIUM);
 type Item = { id: string; file: File; status: "queued" | "working" | "done" | "failed"; progress: number; out?: Uint8Array | undefined; note?: string | undefined };
 type Mode = "target" | "best" | "balanced" | "smallest";
 
 function Batch() {
+  const { premium: IS_PREMIUM, consume, used } = useAccount();
+  const MAX_FILES = batchLimit(IS_PREMIUM);
   const [items, setItems] = useState<Item[]>([]);
   const [mode, setMode] = useState<Mode>("target");
   const [target, setTarget] = useState(2);
@@ -30,7 +31,7 @@ function Batch() {
 
   function add(list: FileList | File[] | null) {
     if (!list) return;
-    const pdfs = [...list].filter((f) => f.name.toLowerCase().endsWith(".pdf") && f.size <= 200 * MB);
+    const pdfs = [...list].filter((f) => f.name.toLowerCase().endsWith(".pdf") && f.size <= maxFileBytes(IS_PREMIUM));
     setItems((xs) => {
       const room = MAX_FILES - xs.length;
       setMsg(pdfs.length > room ? (IS_PREMIUM ? `You can queue up to ${MAX_FILES} PDFs at once.` : `Free plan batches up to ${MAX_FILES} PDFs. Upgrade to batch up to ${BATCH_PREMIUM}.`) : "");
@@ -45,6 +46,7 @@ function Batch() {
       const r = await compressPdf(it.file,
         mode === "target" ? { kind: "target", bytes: target * MB } : { kind: "preset", preset: PRESETS[mode] },
         (f) => patch(it.id, { progress: f }));
+      if (r.ok && !(await consume())) { patch(it.id, { status: "failed", note: `Free daily limit of ${FREE_DAILY} reached — upgrade to keep going` }); return; }
       if (r.ok) patch(it.id, { status: "done", progress: 1, out: r.bytes, note: r.note === "best-effort" ? `Couldn't reach ${target} MB readably — smallest readable version` : r.note === "forms-kept" ? "Form fields kept working" : r.note === "already-optimized" ? "Already optimized" : undefined });
       else patch(it.id, { status: "failed", note: r.reason === "no-gain" ? "Already optimized" : `Can't reach ${target} MB readably` });
     } catch {

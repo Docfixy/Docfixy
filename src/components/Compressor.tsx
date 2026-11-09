@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { FileText, UploadCloud, Download, Lock, AlertTriangle, X } from "lucide-react";
-import { compressPdf, formatBytes, PRESETS, inspectPdf, judgeIntegrity, type Check, getUsage, addUsage, FREE_DAILY, estimateSizes, judgeFeasibility, PORTAL_PRESETS, type Result } from "@/lib/compress";
+import { compressPdf, formatBytes, PRESETS, inspectPdf, judgeIntegrity, type Check, estimateSizes, judgeFeasibility, PORTAL_PRESETS, type Result } from "@/lib/compress";
+import { useAccount } from "@/hooks/useAccount";
+import { FREE_DAILY, maxFileBytes } from "@/lib/plans";
+import { AdSlot } from "@/components/AccountBits";
 import { QualityPreview } from "@/components/QualityPreview";
 import { CloudImport, SaveToDrive } from "@/components/CloudButtons";
 import { Button } from "@/components/ui/button";
 
 const MB = 1024 * 1024;
-const FREE_MAX = 20 * MB;
+
 const TARGETS = [10, 5, 2, 1];
 type Mode = "best" | "balanced" | "smallest" | "target";
 
@@ -21,24 +24,23 @@ export function Compressor() {
   const [progress, setProgress] = useState({ f: 0, label: "" });
   const [result, setResult] = useState<Result | null>(null);
   const [url, setUrl] = useState("");
-  const [used, setUsed] = useState(0);
+  const { used, premium, consume } = useAccount();
   const [drag, setDrag] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const [estimates, setEstimates] = useState<number[] | null>(null);
 
-  useEffect(() => setUsed(getUsage()), []);
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
 
   function pick(f?: File) {
     setResult(null); setError("");
     if (!f) return;
     if (f.type !== "application/pdf" && !f.name.toLowerCase().endsWith(".pdf")) return setError("Please choose a PDF file.");
-    if (f.size > FREE_MAX) return setError("Free plan supports PDFs up to 20 MB. Premium allows up to 200 MB.");
+    if (f.size > maxFileBytes(premium)) return setError(premium ? "PDFs up to 200 MB are supported." : "Free plan supports PDFs up to 20 MB. Premium allows up to 200 MB.");
     setFile(f);
   }
 
   const targetMb = target === "custom" ? parseFloat(custom) : target;
-  const limitReached = used >= FREE_DAILY;
+  const limitReached = !premium && used >= FREE_DAILY;
 
   useEffect(() => {
     setEstimates(null);
@@ -62,8 +64,8 @@ export function Compressor() {
       );
       setResult(r);
       if (r.ok) {
+        if (!(await consume())) { setResult(null); setError(`You've used your ${FREE_DAILY} free compressions for today. Upgrade or come back tomorrow.`); return; }
         setUrl(URL.createObjectURL(new Blob([r.bytes as BlobPart], { type: "application/pdf" })));
-        setUsed(addUsage());
       }
     } catch (e) {
       console.error(e);
@@ -86,7 +88,7 @@ export function Compressor() {
             <UploadCloud className="h-6 w-6" strokeWidth={1.75} />
           </span>
           <p className="text-base font-semibold sm:text-lg">{drag ? "Release to add your PDF" : "Drag and drop your PDF here"}</p>
-          <p className="mt-1.5 text-sm text-muted-foreground">or choose a file · PDF up to 20 MB on the free plan</p>
+          <p className="mt-1.5 text-sm text-muted-foreground">or choose a file · {premium ? "PDF up to 200 MB" : "PDF up to 20 MB on the free plan"}</p>
           <Button type="button" size="lg" onClick={() => input.current?.click()} className="mt-6 h-11 gap-2 rounded-md px-6">
             <FileText /> Choose PDF
           </Button>
@@ -243,8 +245,9 @@ export function Compressor() {
       {error && <p role="alert" className="mt-4 flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{error}</p>}
       <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t pt-4 text-xs text-muted-foreground sm:justify-between">
         <span className="flex items-center gap-1"><Lock className="h-3.5 w-3.5" /> Your PDF never leaves your device</span>
-        <span className="flex items-center gap-2"><span className="flex gap-1">{Array.from({ length: FREE_DAILY }, (_, i) => <span key={i} className={`h-1.5 w-4 rounded-full ${i < used ? "bg-primary" : "bg-border"}`} />)}</span>{Math.min(used, FREE_DAILY)} of {FREE_DAILY} free today</span>
+        {premium ? <span>Premium · unlimited</span> : <span className="flex items-center gap-2"><span className="flex gap-1">{Array.from({ length: FREE_DAILY }, (_, i) => <span key={i} className={`h-1.5 w-4 rounded-full ${i < used ? "bg-primary" : "bg-border"}`} />)}</span>{Math.min(used, FREE_DAILY)} of {FREE_DAILY} free today</span>}
       </div>
+      {result?.ok && <AdSlot className="mt-5" />}
       <input ref={input} type="file" accept="application/pdf,.pdf" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
     </div>
   );

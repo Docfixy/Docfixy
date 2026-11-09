@@ -12,6 +12,8 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Header, Footer } from "../components/Site";
+import { AccountProvider } from "@/hooks/useAccount";
+import { PassBanner, PaymentTestModeBanner } from "@/components/AccountBits";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -116,11 +118,15 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      <AccountProvider>
       <div className="flex min-h-screen flex-col font-sans">
+        <PaymentTestModeBanner />
         <Header />
+        <PassBanner />
         <div className="flex-1"><Outlet /></div>
         <Footer />
       </div>
+      </AccountProvider>
     </QueryClientProvider>
   );
 }
