@@ -34,7 +34,7 @@ function AuthPage() {
     setBusy(false);
     if (error) setErr(error.message); else setSent(true);
   }
-  async function oauth(p: "google" | "lovable") {
+  async function oauth(p: "google") {
     setErr("");
     const r = await lovable.auth.signInWithOAuth(p, { redirect_uri: window.location.origin });
     if (r.error) setErr(r.error.message ?? "Sign-in failed");
@@ -47,9 +47,8 @@ function AuthPage() {
         <p className="mt-1.5 text-sm text-muted-foreground">{next ? "Sign in first so your purchase is saved to your account." : "Keep your Day Pass or Premium plan on every device."}</p>
         <div className="mt-6 space-y-2.5">
           <button onClick={() => oauth("google")} className="flex h-11 w-full items-center justify-center gap-2.5 rounded-md border border-[#747775] bg-[#FFFFFF] px-3 text-sm font-medium text-[#1F1F1F]">
-            {G} Continue with Google
+             {G} Continue with Google
           </button>
-          <button onClick={() => oauth("lovable")} className="flex h-11 w-full items-center justify-center rounded-md border bg-card text-sm font-medium hover:bg-accent">Continue with Lovable</button>
         </div>
         <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
         {sent ? (
