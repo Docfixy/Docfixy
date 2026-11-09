@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Briefcase, GraduationCap, Landmark, ShieldCheck } from "lucide-react";
 import { Compressor } from "@/components/Compressor";
+import { AD_SLOTS, AdSlot } from "@/components/AccountBits";
 import { Steps, Plans, Faq, DayPassCompare } from "@/components/Sections";
 import { meta } from "@/components/Site";
 
