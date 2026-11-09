@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useAccount } from "@/hooks/useAccount";
+import logoAsset from "@/assets/docfixy-logo.png.asset.json";
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
@@ -35,8 +36,7 @@ export function Header() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
         <div className="flex items-center gap-10">
           <Link to="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
-            <Logo className="h-7 w-7" />
-            <span className="text-[16px] font-bold tracking-[-0.02em]">DocFixy</span>
+            <img src={logoAsset.url} alt="DocFixy" className="h-8 w-auto" />
           </Link>
           <nav className="hidden items-center gap-7 md:flex">
             {NAV.map((n) => (
