@@ -9,6 +9,7 @@ import { compressPdf, formatBytes, PRESETS, LEVEL_LABEL } from "@/lib/compress";
 import { meta } from "@/components/Site";
 
 export const Route = createFileRoute("/batch")({
+  staticData: { sitemap: true },
   head: () => ({ meta: meta("Batch PDF Compression — DocFixy", "Batch-compress PDFs (3 free, 20 with Premium), compress them all in your browser and download everything as one ZIP.") }),
   component: Batch,
 });

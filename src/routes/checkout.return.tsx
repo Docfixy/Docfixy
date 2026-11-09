@@ -5,8 +5,9 @@ import { meta } from "@/components/Site";
 import { useAccount } from "@/hooks/useAccount";
 
 export const Route = createFileRoute("/checkout/return")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { session_id?: string | undefined } => ({ session_id: typeof s["session_id"] === "string" ? s["session_id"] : undefined }),
-  head: () => ({ meta: meta("Payment complete — DocFixy", "Thanks for upgrading DocFixy.") }),
+  head: () => ({ meta: [...meta("Payment complete — DocFixy", "Thanks for upgrading DocFixy."), { name: "robots", content: "noindex" }] }),
   component: Return,
 });
 

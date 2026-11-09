@@ -6,6 +6,7 @@ import { Steps, Plans, Faq, DayPassCompare } from "@/components/Sections";
 import { meta } from "@/components/Site";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({ meta: meta("DocFixy — Compress a PDF to a target size", "Make your PDF smaller for job applications, school portals and government forms. Pick under 10, 5, 2 or 1 MB. Files never leave your device.") }),
   component: Index,
 });
