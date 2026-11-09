@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Check, Upload, SlidersHorizontal, Download } from "lucide-react";
+import { BuyButton } from "@/components/Checkout";
 
 export function Steps() {
   const s = [
@@ -39,14 +40,14 @@ export function Plans() {
         <p className="mt-2 font-display text-4xl font-bold">$1.99<span className="text-base font-normal text-muted-foreground"> once</span></p>
         <ul className="mt-6 space-y-3">{["All Premium features for 24 hours", "One-time payment", "No subscription to cancel"].map((f) => <li key={f} className="flex gap-2"><Check className="h-5 w-5 text-primary" />{f}</li>)}</ul>
         <p className="mt-6 text-xs text-muted-foreground">Expires exactly 24 hours after purchase. A live countdown shows the time left.</p>
-        <button disabled className="mt-3 w-full rounded-xl border py-3 font-semibold opacity-70">Coming soon</button>
+        <BuyButton priceId="day_pass_once" className="mt-3 w-full rounded-xl border py-3 font-semibold hover:bg-accent disabled:opacity-60">Get 24-hour pass</BuyButton>
       </div>
       <div className="relative rounded-xl border-2 border-primary bg-card p-8 shadow-[var(--shadow-card)]">
         <span className="absolute -top-3 right-6 rounded-md bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">Premium</span>
         <h3 className="text-lg font-semibold">Premium</h3>
         <p className="mt-2 font-display text-4xl font-bold">$5.99<span className="text-base font-normal text-muted-foreground">/month</span></p>
         <ul className="mt-6 space-y-3">{pro.map((f) => <li key={f} className="flex gap-2"><Check className="h-5 w-5 text-primary" />{f}</li>)}</ul>
-        <button disabled className="mt-8 w-full rounded-xl bg-primary py-3 font-semibold text-primary-foreground opacity-70">Coming soon</button>
+        <BuyButton priceId="premium_monthly" className="mt-8 w-full rounded-xl bg-primary py-3 font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60">Go Premium</BuyButton>
       </div>
     </div>
   );

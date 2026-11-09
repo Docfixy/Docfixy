@@ -14,13 +14,115 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      day_passes: {
+        Row: {
+          created_at: string | null
+          environment: string
+          expires_at: string
+          id: string
+          starts_at: string
+          stripe_session_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          environment?: string
+          expires_at: string
+          id?: string
+          starts_at?: string
+          stripe_session_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          environment?: string
+          expires_at?: string
+          id?: string
+          starts_at?: string
+          stripe_session_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean | null
+          created_at: string | null
+          current_period_end: string | null
+          current_period_start: string | null
+          environment: string
+          id: string
+          price_id: string
+          product_id: string
+          status: string
+          stripe_customer_id: string
+          stripe_subscription_id: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          cancel_at_period_end?: boolean | null
+          created_at?: string | null
+          current_period_end?: string | null
+          current_period_start?: string | null
+          environment?: string
+          id?: string
+          price_id: string
+          product_id: string
+          status?: string
+          stripe_customer_id: string
+          stripe_subscription_id: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          cancel_at_period_end?: boolean | null
+          created_at?: string | null
+          current_period_end?: string | null
+          current_period_start?: string | null
+          environment?: string
+          id?: string
+          price_id?: string
+          product_id?: string
+          status?: string
+          stripe_customer_id?: string
+          stripe_subscription_id?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      usage_counts: {
+        Row: {
+          count: number
+          day: string
+          subject: string
+        }
+        Insert: {
+          count?: number
+          day?: string
+          subject: string
+        }
+        Update: {
+          count?: number
+          day?: string
+          subject?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      bump_usage: {
+        Args: { _limit: number; _subjects: string[] }
+        Returns: number
+      }
+      has_premium: {
+        Args: { check_env: string; user_uuid: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

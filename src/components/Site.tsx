@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { useAccount } from "@/hooks/useAccount";
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
@@ -20,8 +21,15 @@ const NAV = [
   { to: "/", hash: "faq", label: "FAQ" },
 ] as const;
 
+function PlanTag() {
+  const { plan } = useAccount();
+  if (plan === "free") return null;
+  return <span className="rounded-md bg-accent px-2 py-0.5 text-xs font-semibold text-primary">{plan === "premium" ? "Premium" : "Day Pass"}</span>;
+}
+
 export function Header() {
   const [open, setOpen] = useState(false);
+  const { user, plan } = useAccount();
   return (
     <header className="sticky top-0 z-30 border-b bg-card/95 supports-[backdrop-filter]:bg-card/85 supports-[backdrop-filter]:backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
@@ -41,8 +49,13 @@ export function Header() {
           </nav>
         </div>
         <div className="hidden items-center gap-2 md:flex">
-          <Link to="/" hash="pricing" className="tactile rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground">Sign in</Link>
-          <Link to="/" hash="pricing" className="tactile inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90">Get Premium</Link>
+          <PlanTag />
+          {user ? (
+            <Link to="/account" className="tactile rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground">Account</Link>
+          ) : (
+            <Link to="/auth" className="tactile rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground">Sign in</Link>
+          )}
+          {plan === "free" && <Link to="/" hash="pricing" className="tactile inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90">Get Premium</Link>}
         </div>
         <button aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}
           className="tactile grid h-10 w-10 place-items-center rounded-md hover:bg-muted md:hidden">
@@ -56,7 +69,7 @@ export function Header() {
               className="block border-b py-3 text-[15px] font-medium last-of-type:border-b-0" activeProps={{ className: "text-primary" }}>{n.label}</Link>
           ))}
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <Link to="/" hash="pricing" onClick={() => setOpen(false)} className="rounded-md border py-2.5 text-center text-sm font-semibold">Sign in</Link>
+            <Link to={user ? "/account" : "/auth"} onClick={() => setOpen(false)} className="rounded-md border py-2.5 text-center text-sm font-semibold">{user ? "Account" : "Sign in"}</Link>
             <Link to="/" hash="pricing" onClick={() => setOpen(false)} className="rounded-md bg-primary py-2.5 text-center text-sm font-semibold text-primary-foreground">Get Premium</Link>
           </div>
         </div>
