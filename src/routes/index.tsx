@@ -41,6 +41,10 @@ function Index() {
         </div>
       </section>
 
+      <section className="mx-auto mt-14 max-w-3xl px-5">
+        <AdSlot slot={AD_SLOTS.display} />
+      </section>
+
       <section id="how-it-works" className="mx-auto mt-28 max-w-6xl scroll-mt-24 px-5">
         <SectionLabel eyebrow="How it works" title="Three steps, all in your browser" />
         <Steps />
