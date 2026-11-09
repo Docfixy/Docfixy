@@ -6,10 +6,10 @@ import { useAccount } from "@/hooks/useAccount";
 export function Logo({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <rect width="32" height="32" rx="9" className="fill-primary" />
-      <path d="M11 8h7l4 4v12a1 1 0 0 1-1 1H11a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" className="fill-primary-foreground/95" />
-      <path d="M13 15.5h6M14.5 19h3" className="stroke-primary" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M16 11.5v2m0 0-1.2-1.2M16 13.5l1.2-1.2" className="stroke-primary" strokeWidth="1.4" strokeLinecap="round" />
+      <rect width="32" height="32" rx="8" className="fill-primary" />
+      <path d="M9 7h8.5L23 12.5V24a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z" className="fill-primary-foreground" />
+      <path d="M17.5 7v4.5a1 1 0 0 0 1 1H23" className="fill-primary/25" />
+      <path d="m12 17.5 2.6 2.6L19.5 15" fill="none" className="stroke-success" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -86,7 +86,7 @@ export function Footer() {
         <div className="flex gap-5">
           <Link to="/privacy" className="hover:text-foreground">Privacy Policy</Link>
           <Link to="/terms" className="hover:text-foreground">Terms</Link>
-          <a href="mailto:support@docfixy.com" className="hover:text-foreground">Contact</a>
+          <a href="mailto:support@docfixy.com" className="hover:text-foreground">support@docfixy.com</a>
         </div>
       </div>
     </footer>
