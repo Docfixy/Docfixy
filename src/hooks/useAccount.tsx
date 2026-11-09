@@ -20,6 +20,10 @@ type Account = {
 };
 
 const Ctx = createContext<Account | null>(null);
+const FALLBACK: Account = {
+  ready: false, user: null, plan: "free", premium: false, passExpiresAt: null, sub: null, used: 0,
+  refresh: async () => {}, consume: async () => true,
+};
 
 function deviceId() {
   const k = "shrinkpdf-device";
@@ -96,6 +100,6 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
 export function useAccount() {
   const c = useContext(Ctx);
-  if (!c) throw new Error("useAccount must be used inside AccountProvider");
-  return c;
+  // Fallback keeps screens rendering (e.g. error pages or a hot-reload mid-update) as a signed-out free visitor.
+  return c ?? FALLBACK;
 }
