@@ -12,7 +12,8 @@ async function google() {
 }
 // Prefetch so the Google sign-in popup opens right on click (browsers block delayed popups).
 if (typeof window !== "undefined") setTimeout(() => google().catch(() => {}), 1500);
-export const DROPBOX_READY = !!env["VITE_DROPBOX_APP_KEY"];
+const DROPBOX_KEY = env["VITE_DROPBOX_APP_KEY"] || "zrxpk0b8cigqqjx";
+export const DROPBOX_READY = !!DROPBOX_KEY;
 
 const w = () => window as any;
 const loaded = new Map<string, Promise<void>>();
@@ -32,7 +33,7 @@ function loadScript(src: string, attrs: Record<string, string> = {}) {
 // ---- Dropbox (Chooser) ----
 export async function pickFromDropbox(multi: boolean): Promise<File[]> {
   if (!DROPBOX_READY) throw new Error("Dropbox import isn't set up yet.");
-  await loadScript("https://www.dropbox.com/static/api/2/dropins.js", { id: "dropboxjs", "data-app-key": env["VITE_DROPBOX_APP_KEY"]! });
+  await loadScript("https://www.dropbox.com/static/api/2/dropins.js", { id: "dropboxjs", "data-app-key": DROPBOX_KEY });
   const picked: { link: string; name: string }[] = await new Promise((res) =>
     w().Dropbox.choose({ linkType: "direct", extensions: [".pdf"], multiselect: multi, success: res, cancel: () => res([]) }));
   return Promise.all(picked.map(async (f) => new File([await (await fetch(f.link)).blob()], f.name, { type: "application/pdf" })));
