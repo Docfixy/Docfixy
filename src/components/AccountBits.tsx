@@ -37,11 +37,18 @@ export function PassBanner() {
   );
 }
 
+/** Ad unit IDs from the AdSense account (ca-pub-7619317473534677). */
+export const AD_SLOTS = {
+  /** Under the compression result and on the batch dashboard. */
+  inline: (import.meta.env['VITE_ADSENSE_SLOT'] as string | undefined) || "8096970993",
+  /** Homepage placement. */
+  display: (import.meta.env['VITE_ADSENSE_DISPLAY_SLOT'] as string | undefined) || "9638776663",
+} as const;
+
 /** Ad space for free visitors. Hidden for Day Pass and Premium. */
-export function AdSlot({ className = "" }: { className?: string }) {
+export function AdSlot({ className = "", slot = AD_SLOTS.inline }: { className?: string; slot?: string }) {
   const { premium, ready } = useAccount();
   const client = import.meta.env['VITE_ADSENSE_CLIENT'] as string | undefined || "ca-pub-7619317473534677";
-  const slot = import.meta.env['VITE_ADSENSE_SLOT'] as string | undefined || "8096970993";
   useEffect(() => {
     if (!client || premium || !ready) return;
     const w = window as unknown as { __adsenseLoading?: boolean };

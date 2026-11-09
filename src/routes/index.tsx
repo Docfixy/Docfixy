@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Briefcase, GraduationCap, Landmark, ShieldCheck } from "lucide-react";
 import { Compressor } from "@/components/Compressor";
+import { AD_SLOTS, AdSlot } from "@/components/AccountBits";
 import { Steps, Plans, Faq, DayPassCompare } from "@/components/Sections";
 import { meta } from "@/components/Site";
 
@@ -38,6 +39,10 @@ function Index() {
           </div>
         ))}
         </div>
+      </section>
+
+      <section className="mx-auto mt-14 max-w-3xl px-5">
+        <AdSlot slot={AD_SLOTS.display} />
       </section>
 
       <section id="how-it-works" className="mx-auto mt-28 max-w-6xl scroll-mt-24 px-5">
