@@ -9,7 +9,7 @@ import { compressPdf, formatBytes, PRESETS, LEVEL_LABEL } from "@/lib/compress";
 import { meta } from "@/components/Site";
 
 export const Route = createFileRoute("/batch")({
-  head: () => ({ meta: meta("Batch PDF Compression — ShrinkPDF", "Batch-compress PDFs (3 free, 20 with Premium), compress them all in your browser and download everything as one ZIP.") }),
+  head: () => ({ meta: meta("Batch PDF Compression — DocFixy", "Batch-compress PDFs (3 free, 20 with Premium), compress them all in your browser and download everything as one ZIP.") }),
   component: Batch,
 });
 
@@ -75,7 +75,7 @@ function Batch() {
   async function downloadZip() {
     const blob = await buildZip();
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "shrinkpdf-compressed.zip"; a.click();
+    a.href = URL.createObjectURL(blob); a.download = "docfixy-compressed.zip"; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
 
@@ -125,7 +125,7 @@ function Batch() {
           <span className="text-xs text-muted-foreground">Drop several files or click to choose</span>
         </button>
         <CloudImport multi disabled={running || items.length >= MAX_FILES} onFiles={add} />
-        {done.length > 0 && !running && <div className="mt-3"><SaveToDrive getBlob={buildZip} name="shrinkpdf-compressed.zip" label="Save ZIP to Google Drive" /></div>}
+        {done.length > 0 && !running && <div className="mt-3"><SaveToDrive getBlob={buildZip} name="docfixy-compressed.zip" label="Save ZIP to Google Drive" /></div>}
         {msg && <p className="mt-3 text-sm text-destructive">{msg}</p>}
 
         {items.length > 0 && (

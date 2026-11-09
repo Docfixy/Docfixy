@@ -26,7 +26,7 @@ const FALLBACK: Account = {
 };
 
 function deviceId() {
-  const k = "shrinkpdf-device";
+  const k = "docfixy-device";
   let v = localStorage.getItem(k);
   if (!v) { v = crypto.randomUUID(); localStorage.setItem(k, v); }
   return v;

@@ -5,7 +5,7 @@ import { Steps, Plans, Faq, DayPassCompare } from "@/components/Sections";
 import { meta } from "@/components/Site";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: meta("ShrinkPDF — Compress a PDF to a target size", "Make your PDF smaller for job applications, school portals and government forms. Pick under 10, 5, 2 or 1 MB. Files never leave your device.") }),
+  head: () => ({ meta: meta("DocFixy — Compress a PDF to a target size", "Make your PDF smaller for job applications, school portals and government forms. Pick under 10, 5, 2 or 1 MB. Files never leave your device.") }),
   component: Index,
 });
 
@@ -21,7 +21,7 @@ function Index() {
             Compress a PDF to the size you need
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-[17px] leading-relaxed text-muted-foreground text-pretty">
-            Set a limit like 2 MB for a job portal or 5 MB for a tax form. ShrinkPDF keeps text sharp and selectable, and tells you honestly when a limit isn't reachable.
+            Set a limit like 2 MB for a job portal or 5 MB for a tax form. DocFixy keeps text sharp and selectable, and tells you honestly when a limit isn't reachable.
           </p>
         </div>
         <div className="mx-auto max-w-3xl">

@@ -12,7 +12,7 @@ import { getStripeEnvironment } from "@/lib/stripe";
 import { isExpiringSoon, BATCH_FREE, BATCH_PREMIUM, FREE_DAILY } from "@/lib/plans";
 
 export const Route = createFileRoute("/account")({
-  head: () => ({ meta: meta("Your account — ShrinkPDF", "See your ShrinkPDF plan, Day Pass time left and billing.") }),
+  head: () => ({ meta: meta("Your account — DocFixy", "See your DocFixy plan, Day Pass time left and billing.") }),
   component: AccountPage,
 });
 

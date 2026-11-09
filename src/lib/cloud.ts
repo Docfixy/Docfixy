@@ -1,5 +1,5 @@
 // Browser-only Google Drive / Dropbox pickers. Files travel directly between the
-// user's cloud account and their device — never through ShrinkPDF's servers.
+// user's cloud account and their device — never through DocFixy's servers.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 const env = import.meta.env as Record<string, string | undefined>;
