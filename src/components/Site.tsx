@@ -36,7 +36,7 @@ export function Header() {
         <div className="flex items-center gap-10">
           <Link to="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
             <Logo className="h-7 w-7" />
-            <span className="text-[16px] font-bold tracking-[-0.02em]">ShrinkPDF</span>
+            <span className="text-[16px] font-bold tracking-[-0.02em]">DocFixy</span>
           </Link>
           <nav className="hidden items-center gap-7 md:flex">
             {NAV.map((n) => (
@@ -82,11 +82,11 @@ export function Footer() {
   return (
     <footer className="mt-32 border-t bg-card">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:justify-between">
-        <p>© {new Date().getFullYear()} ShrinkPDF. Files are processed on your device.</p>
+        <p>© {new Date().getFullYear()} DocFixy. Files are processed on your device.</p>
         <div className="flex gap-5">
           <Link to="/privacy" className="hover:text-foreground">Privacy Policy</Link>
           <Link to="/terms" className="hover:text-foreground">Terms</Link>
-          <a href="mailto:hello@shrinkpdf.app" className="hover:text-foreground">Contact</a>
+          <a href="mailto:support@docfixy.com" className="hover:text-foreground">Contact</a>
         </div>
       </div>
     </footer>

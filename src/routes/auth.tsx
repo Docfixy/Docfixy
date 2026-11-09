@@ -8,7 +8,7 @@ import { useAccount } from "@/hooks/useAccount";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { next?: string | undefined } => ({ next: typeof s["next"] === "string" ? s["next"] : undefined }),
-  head: () => ({ meta: meta("Sign in — ShrinkPDF", "Sign in to ShrinkPDF to use your Day Pass or Premium plan on any device.") }),
+  head: () => ({ meta: meta("Sign in — DocFixy", "Sign in to DocFixy to use your Day Pass or Premium plan on any device.") }),
   component: AuthPage,
 });
 
@@ -42,7 +42,7 @@ function AuthPage() {
   return (
     <main className="mx-auto max-w-md px-5 py-16">
       <div className="rounded-xl border bg-card p-7 shadow-[var(--shadow-card)]">
-        <h1 className="text-2xl font-bold tracking-tight">Sign in to ShrinkPDF</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Sign in to DocFixy</h1>
         <p className="mt-1.5 text-sm text-muted-foreground">{next ? "Sign in first so your purchase is saved to your account." : "Keep your Day Pass or Premium plan on every device."}</p>
         <div className="mt-6 space-y-2.5">
           <button onClick={() => oauth("google")} className="flex h-11 w-full items-center justify-center gap-2.5 rounded-md border border-[#747775] bg-[#FFFFFF] px-3 text-sm font-medium text-[#1F1F1F]">

@@ -221,7 +221,7 @@ export async function compressPdf(
 
 // Free usage counter (local for now; server-side enforcement comes with accounts).
 export const FREE_DAILY = 3;
-const KEY = "shrinkpdf-usage";
+const KEY = "docfixy-usage";
 export function getUsage(): number {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) || "{}");
