@@ -51,7 +51,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       ]);
       setPass(p.data ? new Date(p.data.expires_at) : null);
       setSub(s.data ?? null);
-    } else { setPass(null); setSub(null); }
+    } else { setPass(null); setSub(null); setServerPremium(false); }
     try {
       const st = await getUsageStatus({ data: { deviceId: deviceId(), env } });
       setUsed(st.used); setServerPremium(st.premium);
@@ -62,10 +62,30 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     refresh();
     const { data } = supabase.auth.onAuthStateChange((e) => {
-      if (e === "SIGNED_IN" || e === "SIGNED_OUT" || e === "USER_UPDATED") refresh();
+      if (e === "SIGNED_IN" || e === "SIGNED_OUT" || e === "USER_UPDATED") {
+        setReady(false);
+        refresh();
+      }
     });
     return () => data.subscription.unsubscribe();
   }, [refresh]);
+
+  // Purchases in another tab must remove ads here without a page reload.
+  useEffect(() => {
+    if (!user) return;
+    const onFocus = () => { void refresh(); };
+    const onVisible = () => { if (document.visibilityState === "visible") void refresh(); };
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") void refresh();
+    }, 15_000);
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [user?.id, refresh]);
 
   // Re-check when a Day Pass runs out so access ends on time.
   const [, tick] = useState(0);
