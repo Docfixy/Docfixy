@@ -4,7 +4,7 @@ import { FREE_DAILY } from "@/lib/plans";
 
 // Counts compressions only (never file data). Subjects are salted hashes of IP, device id and account.
 async function sha(s: string) {
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("shrinkpdf:" + s));
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("docfixy:" + s));
   return Buffer.from(new Uint8Array(d)).toString("hex").slice(0, 40);
 }
 
