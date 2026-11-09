@@ -110,3 +110,22 @@ export const meta = (title: string, description: string) => [
   { property: "og:type", content: "website" },
   { name: "twitter:card", content: "summary" },
 ];
+
+export const SITE_URL = "https://docfixy.com";
+
+/** Full head for a public page: meta + self-referencing canonical/og:url + JSON-LD. */
+export const seoHead = (path: string, title: string, description: string, jsonLd: object[] = []) => {
+  const url = SITE_URL + path;
+  const crumbs = path === "/" ? [] : [{
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL + "/" },
+      { "@type": "ListItem", position: 2, name: title.split(" — ")[0], item: url },
+    ],
+  }];
+  return {
+    meta: [...meta(title, description), { property: "og:url", content: url }],
+    links: [{ rel: "canonical", href: url }],
+    scripts: [...jsonLd, ...crumbs].map((d) => ({ type: "application/ld+json", children: JSON.stringify(d) })),
+  };
+};

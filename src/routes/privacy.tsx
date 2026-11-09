@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Page, meta } from "@/components/Site";
+import { Page, seoHead } from "@/components/Site";
 
 export const Route = createFileRoute("/privacy")({
   staticData: { sitemap: true },
-  head: () => ({ meta: meta("Privacy Policy — DocFixy", "How DocFixy handles your data: PDFs are compressed in your browser and never reach our servers.") }),
+  head: () => seoHead("/privacy", "Privacy Policy — DocFixy", "How DocFixy handles your data: PDFs are compressed in your browser and never reach our servers."),
   component: () => (
     <Page title="Privacy Policy">
       <p><em>Last updated: November 9, 2026</em></p>
