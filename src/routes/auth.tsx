@@ -7,6 +7,7 @@ import { meta } from "@/components/Site";
 import { useAccount } from "@/hooks/useAccount";
 
 export const Route = createFileRoute("/auth")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { next?: string | undefined } => ({ next: typeof s["next"] === "string" ? s["next"] : undefined }),
   head: () => ({ meta: meta("Sign in — DocFixy", "Sign in to DocFixy to use your Day Pass or Premium plan on any device.") }),
   component: AuthPage,
