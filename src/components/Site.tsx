@@ -95,7 +95,7 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-5 pt-14 pb-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="max-w-xs">
-            <Logo />
+            <Link to="/" className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground"><Logo className="h-7 w-7" /> DocFixy</Link>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Compress PDFs to the exact size you need. Files are processed on your device and never uploaded.</p>
           </div>
           <FooterCol title="Compress to a size">
