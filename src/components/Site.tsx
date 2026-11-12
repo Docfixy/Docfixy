@@ -80,20 +80,37 @@ export function Header() {
   );
 }
 
+const FOOTER_USE_LABELS: Record<string, string> = {
+  "/compress-pdf-for-irs": "IRS uploads", "/compress-pdf-for-uscis": "USCIS filing", "/compress-pdf-for-common-app": "Common App",
+  "/compress-pdf-for-job-applications": "Job applications", "/compress-pdf-for-government-forms": "Government forms", "/compress-pdf-for-school-applications": "School applications",
+};
+function FooterCol({ title, children }: { title: string; children: ReactNode }) {
+  return <nav aria-label={title}><h2 className="text-sm font-semibold text-foreground">{title}</h2><ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">{children}</ul></nav>;
+}
+function FooterLink({ children }: { children: ReactNode }) { return <li>{children}</li>; }
+
 export function Footer() {
   return (
     <footer className="mt-32 border-t bg-card">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:justify-between">
-        <p>© {new Date().getFullYear()} DocFixy. Files are processed on your device.</p>
-        <nav aria-label="Compress to a size" className="flex flex-wrap gap-x-4 gap-y-1">
-          {SIZE_PAGES.map((s) => <Link key={s.path} to={s.path} className="hover:text-foreground">PDF to {s.label}</Link>)}
-          {USE_PAGES.map((u) => <Link key={u.path} to={u.path} className="hover:text-foreground">{u.path.replace("/compress-pdf-for-", "For ").replace(/-/g, " ")}</Link>)}
-        </nav>
-        <div className="flex gap-5">
-          <Link to="/privacy" className="hover:text-foreground">Privacy Policy</Link>
-          <Link to="/terms" className="hover:text-foreground">Terms</Link>
-          <a href="mailto:support@docfixy.com" className="hover:text-foreground">support@docfixy.com</a>
+      <div className="mx-auto max-w-6xl px-5 pt-14 pb-8">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <div className="max-w-xs">
+            <Logo />
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Compress PDFs to the exact size you need. Files are processed on your device and never uploaded.</p>
+          </div>
+          <FooterCol title="Compress to a size">
+            {SIZE_PAGES.map((s) => <FooterLink key={s.path}><Link to={s.path} className="hover:text-foreground">PDF to {s.label}</Link></FooterLink>)}
+          </FooterCol>
+          <FooterCol title="Uses">
+            {USE_PAGES.map((u) => <FooterLink key={u.path}><Link to={u.path} className="hover:text-foreground">{FOOTER_USE_LABELS[u.path]}</Link></FooterLink>)}
+          </FooterCol>
+          <FooterCol title="Company">
+            <FooterLink><Link to="/privacy" className="hover:text-foreground">Privacy Policy</Link></FooterLink>
+            <FooterLink><Link to="/terms" className="hover:text-foreground">Terms</Link></FooterLink>
+            <FooterLink><a href="mailto:support@docfixy.com" className="hover:text-foreground">support@docfixy.com</a></FooterLink>
+          </FooterCol>
         </div>
+        <div className="mt-12 border-t pt-6 text-sm text-muted-foreground">© {new Date().getFullYear()} DocFixy. All rights reserved.</div>
       </div>
     </footer>
   );
