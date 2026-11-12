@@ -4,7 +4,7 @@ import { sitemapStaticPaths, sitemapXML } from "@/lib/sitemap";
 
 describe("Public sitemap", () => {
   it("includes only DocFixy's discoverable pages, not accounts, auth or payment endpoints", () => {
-    expect(sitemapStaticPaths(getRouter())).toEqual(["/", "/batch", "/compress-pdf-to-10mb", "/compress-pdf-to-1mb", "/compress-pdf-to-200kb", "/compress-pdf-to-2mb", "/compress-pdf-to-500kb", "/compress-pdf-to-5mb", "/privacy", "/terms"]);
+    expect(sitemapStaticPaths(getRouter())).toEqual(["/", "/batch", "/compress-pdf-for-common-app", "/compress-pdf-for-government-forms", "/compress-pdf-for-irs", "/compress-pdf-for-job-applications", "/compress-pdf-for-school-applications", "/compress-pdf-for-uscis", "/compress-pdf-to-10mb", "/compress-pdf-to-1mb", "/compress-pdf-to-200kb", "/compress-pdf-to-2mb", "/compress-pdf-to-500kb", "/compress-pdf-to-5mb", "/privacy", "/terms"]);
   });
   it("uses the public domain without inventing modification dates", () => {
     const xml = sitemapXML("https://docfixy.com", [{ path: "/" }, { path: "/batch" }]);

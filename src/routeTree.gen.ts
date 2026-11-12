@@ -13,6 +13,12 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BatchRouteImport } from './routes/batch'
+import { Route as CompressPdfForCommonAppRouteImport } from './routes/compress-pdf-for-common-app'
+import { Route as CompressPdfForGovernmentFormsRouteImport } from './routes/compress-pdf-for-government-forms'
+import { Route as CompressPdfForIrsRouteImport } from './routes/compress-pdf-for-irs'
+import { Route as CompressPdfForJobApplicationsRouteImport } from './routes/compress-pdf-for-job-applications'
+import { Route as CompressPdfForSchoolApplicationsRouteImport } from './routes/compress-pdf-for-school-applications'
+import { Route as CompressPdfForUscisRouteImport } from './routes/compress-pdf-for-uscis'
 import { Route as CompressPdfTo10mbRouteImport } from './routes/compress-pdf-to-10mb'
 import { Route as CompressPdfTo1mbRouteImport } from './routes/compress-pdf-to-1mb'
 import { Route as CompressPdfTo200kbRouteImport } from './routes/compress-pdf-to-200kb'
@@ -43,6 +49,39 @@ const AuthRoute = AuthRouteImport.update({
 const BatchRoute = BatchRouteImport.update({
   id: '/batch',
   path: '/batch',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompressPdfForCommonAppRoute = CompressPdfForCommonAppRouteImport.update({
+  id: '/compress-pdf-for-common-app',
+  path: '/compress-pdf-for-common-app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompressPdfForGovernmentFormsRoute =
+  CompressPdfForGovernmentFormsRouteImport.update({
+    id: '/compress-pdf-for-government-forms',
+    path: '/compress-pdf-for-government-forms',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CompressPdfForIrsRoute = CompressPdfForIrsRouteImport.update({
+  id: '/compress-pdf-for-irs',
+  path: '/compress-pdf-for-irs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompressPdfForJobApplicationsRoute =
+  CompressPdfForJobApplicationsRouteImport.update({
+    id: '/compress-pdf-for-job-applications',
+    path: '/compress-pdf-for-job-applications',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CompressPdfForSchoolApplicationsRoute =
+  CompressPdfForSchoolApplicationsRouteImport.update({
+    id: '/compress-pdf-for-school-applications',
+    path: '/compress-pdf-for-school-applications',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CompressPdfForUscisRoute = CompressPdfForUscisRouteImport.update({
+  id: '/compress-pdf-for-uscis',
+  path: '/compress-pdf-for-uscis',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CompressPdfTo10mbRoute = CompressPdfTo10mbRouteImport.update({
@@ -107,6 +146,12 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
   '/batch': typeof BatchRoute
+  '/compress-pdf-for-common-app': typeof CompressPdfForCommonAppRoute
+  '/compress-pdf-for-government-forms': typeof CompressPdfForGovernmentFormsRoute
+  '/compress-pdf-for-irs': typeof CompressPdfForIrsRoute
+  '/compress-pdf-for-job-applications': typeof CompressPdfForJobApplicationsRoute
+  '/compress-pdf-for-school-applications': typeof CompressPdfForSchoolApplicationsRoute
+  '/compress-pdf-for-uscis': typeof CompressPdfForUscisRoute
   '/compress-pdf-to-10mb': typeof CompressPdfTo10mbRoute
   '/compress-pdf-to-1mb': typeof CompressPdfTo1mbRoute
   '/compress-pdf-to-200kb': typeof CompressPdfTo200kbRoute
@@ -124,6 +169,12 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
   '/batch': typeof BatchRoute
+  '/compress-pdf-for-common-app': typeof CompressPdfForCommonAppRoute
+  '/compress-pdf-for-government-forms': typeof CompressPdfForGovernmentFormsRoute
+  '/compress-pdf-for-irs': typeof CompressPdfForIrsRoute
+  '/compress-pdf-for-job-applications': typeof CompressPdfForJobApplicationsRoute
+  '/compress-pdf-for-school-applications': typeof CompressPdfForSchoolApplicationsRoute
+  '/compress-pdf-for-uscis': typeof CompressPdfForUscisRoute
   '/compress-pdf-to-10mb': typeof CompressPdfTo10mbRoute
   '/compress-pdf-to-1mb': typeof CompressPdfTo1mbRoute
   '/compress-pdf-to-200kb': typeof CompressPdfTo200kbRoute
@@ -142,6 +193,12 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
   '/batch': typeof BatchRoute
+  '/compress-pdf-for-common-app': typeof CompressPdfForCommonAppRoute
+  '/compress-pdf-for-government-forms': typeof CompressPdfForGovernmentFormsRoute
+  '/compress-pdf-for-irs': typeof CompressPdfForIrsRoute
+  '/compress-pdf-for-job-applications': typeof CompressPdfForJobApplicationsRoute
+  '/compress-pdf-for-school-applications': typeof CompressPdfForSchoolApplicationsRoute
+  '/compress-pdf-for-uscis': typeof CompressPdfForUscisRoute
   '/compress-pdf-to-10mb': typeof CompressPdfTo10mbRoute
   '/compress-pdf-to-1mb': typeof CompressPdfTo1mbRoute
   '/compress-pdf-to-200kb': typeof CompressPdfTo200kbRoute
@@ -161,6 +218,12 @@ export interface FileRouteTypes {
     | '/account'
     | '/auth'
     | '/batch'
+    | '/compress-pdf-for-common-app'
+    | '/compress-pdf-for-government-forms'
+    | '/compress-pdf-for-irs'
+    | '/compress-pdf-for-job-applications'
+    | '/compress-pdf-for-school-applications'
+    | '/compress-pdf-for-uscis'
     | '/compress-pdf-to-10mb'
     | '/compress-pdf-to-1mb'
     | '/compress-pdf-to-200kb'
@@ -178,6 +241,12 @@ export interface FileRouteTypes {
     | '/account'
     | '/auth'
     | '/batch'
+    | '/compress-pdf-for-common-app'
+    | '/compress-pdf-for-government-forms'
+    | '/compress-pdf-for-irs'
+    | '/compress-pdf-for-job-applications'
+    | '/compress-pdf-for-school-applications'
+    | '/compress-pdf-for-uscis'
     | '/compress-pdf-to-10mb'
     | '/compress-pdf-to-1mb'
     | '/compress-pdf-to-200kb'
@@ -195,6 +264,12 @@ export interface FileRouteTypes {
     | '/account'
     | '/auth'
     | '/batch'
+    | '/compress-pdf-for-common-app'
+    | '/compress-pdf-for-government-forms'
+    | '/compress-pdf-for-irs'
+    | '/compress-pdf-for-job-applications'
+    | '/compress-pdf-for-school-applications'
+    | '/compress-pdf-for-uscis'
     | '/compress-pdf-to-10mb'
     | '/compress-pdf-to-1mb'
     | '/compress-pdf-to-200kb'
@@ -213,6 +288,12 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   AuthRoute: typeof AuthRoute
   BatchRoute: typeof BatchRoute
+  CompressPdfForCommonAppRoute: typeof CompressPdfForCommonAppRoute
+  CompressPdfForGovernmentFormsRoute: typeof CompressPdfForGovernmentFormsRoute
+  CompressPdfForIrsRoute: typeof CompressPdfForIrsRoute
+  CompressPdfForJobApplicationsRoute: typeof CompressPdfForJobApplicationsRoute
+  CompressPdfForSchoolApplicationsRoute: typeof CompressPdfForSchoolApplicationsRoute
+  CompressPdfForUscisRoute: typeof CompressPdfForUscisRoute
   CompressPdfTo10mbRoute: typeof CompressPdfTo10mbRoute
   CompressPdfTo1mbRoute: typeof CompressPdfTo1mbRoute
   CompressPdfTo200kbRoute: typeof CompressPdfTo200kbRoute
@@ -254,6 +335,48 @@ declare module '@tanstack/react-router' {
       path: '/batch'
       fullPath: '/batch'
       preLoaderRoute: typeof BatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compress-pdf-for-common-app': {
+      id: '/compress-pdf-for-common-app'
+      path: '/compress-pdf-for-common-app'
+      fullPath: '/compress-pdf-for-common-app'
+      preLoaderRoute: typeof CompressPdfForCommonAppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compress-pdf-for-government-forms': {
+      id: '/compress-pdf-for-government-forms'
+      path: '/compress-pdf-for-government-forms'
+      fullPath: '/compress-pdf-for-government-forms'
+      preLoaderRoute: typeof CompressPdfForGovernmentFormsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compress-pdf-for-irs': {
+      id: '/compress-pdf-for-irs'
+      path: '/compress-pdf-for-irs'
+      fullPath: '/compress-pdf-for-irs'
+      preLoaderRoute: typeof CompressPdfForIrsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compress-pdf-for-job-applications': {
+      id: '/compress-pdf-for-job-applications'
+      path: '/compress-pdf-for-job-applications'
+      fullPath: '/compress-pdf-for-job-applications'
+      preLoaderRoute: typeof CompressPdfForJobApplicationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compress-pdf-for-school-applications': {
+      id: '/compress-pdf-for-school-applications'
+      path: '/compress-pdf-for-school-applications'
+      fullPath: '/compress-pdf-for-school-applications'
+      preLoaderRoute: typeof CompressPdfForSchoolApplicationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compress-pdf-for-uscis': {
+      id: '/compress-pdf-for-uscis'
+      path: '/compress-pdf-for-uscis'
+      fullPath: '/compress-pdf-for-uscis'
+      preLoaderRoute: typeof CompressPdfForUscisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/compress-pdf-to-10mb': {
@@ -341,6 +464,12 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   AuthRoute: AuthRoute,
   BatchRoute: BatchRoute,
+  CompressPdfForCommonAppRoute: CompressPdfForCommonAppRoute,
+  CompressPdfForGovernmentFormsRoute: CompressPdfForGovernmentFormsRoute,
+  CompressPdfForIrsRoute: CompressPdfForIrsRoute,
+  CompressPdfForJobApplicationsRoute: CompressPdfForJobApplicationsRoute,
+  CompressPdfForSchoolApplicationsRoute: CompressPdfForSchoolApplicationsRoute,
+  CompressPdfForUscisRoute: CompressPdfForUscisRoute,
   CompressPdfTo10mbRoute: CompressPdfTo10mbRoute,
   CompressPdfTo1mbRoute: CompressPdfTo1mbRoute,
   CompressPdfTo200kbRoute: CompressPdfTo200kbRoute,

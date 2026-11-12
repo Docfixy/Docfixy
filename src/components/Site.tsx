@@ -3,6 +3,7 @@ import { Menu, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useAccount } from "@/hooks/useAccount";
 import { SIZE_PAGES } from "@/lib/sizePages";
+import { USE_PAGES } from "@/lib/usePages";
 import logoAsset from "@/assets/docfixy-logo.png.asset.json";
 
 export function Logo({ className = "" }: { className?: string }) {
@@ -86,6 +87,7 @@ export function Footer() {
         <p>© {new Date().getFullYear()} DocFixy. Files are processed on your device.</p>
         <nav aria-label="Compress to a size" className="flex flex-wrap gap-x-4 gap-y-1">
           {SIZE_PAGES.map((s) => <Link key={s.path} to={s.path} className="hover:text-foreground">PDF to {s.label}</Link>)}
+          {USE_PAGES.map((u) => <Link key={u.path} to={u.path} className="hover:text-foreground">{u.path.replace("/compress-pdf-for-", "For ").replace(/-/g, " ")}</Link>)}
         </nav>
         <div className="flex gap-5">
           <Link to="/privacy" className="hover:text-foreground">Privacy Policy</Link>
