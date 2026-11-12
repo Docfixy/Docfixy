@@ -13,6 +13,12 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BatchRouteImport } from './routes/batch'
+import { Route as CompressPdfTo10mbRouteImport } from './routes/compress-pdf-to-10mb'
+import { Route as CompressPdfTo1mbRouteImport } from './routes/compress-pdf-to-1mb'
+import { Route as CompressPdfTo200kbRouteImport } from './routes/compress-pdf-to-200kb'
+import { Route as CompressPdfTo2mbRouteImport } from './routes/compress-pdf-to-2mb'
+import { Route as CompressPdfTo500kbRouteImport } from './routes/compress-pdf-to-500kb'
+import { Route as CompressPdfTo5mbRouteImport } from './routes/compress-pdf-to-5mb'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -37,6 +43,36 @@ const AuthRoute = AuthRouteImport.update({
 const BatchRoute = BatchRouteImport.update({
   id: '/batch',
   path: '/batch',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompressPdfTo10mbRoute = CompressPdfTo10mbRouteImport.update({
+  id: '/compress-pdf-to-10mb',
+  path: '/compress-pdf-to-10mb',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompressPdfTo1mbRoute = CompressPdfTo1mbRouteImport.update({
+  id: '/compress-pdf-to-1mb',
+  path: '/compress-pdf-to-1mb',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompressPdfTo200kbRoute = CompressPdfTo200kbRouteImport.update({
+  id: '/compress-pdf-to-200kb',
+  path: '/compress-pdf-to-200kb',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompressPdfTo2mbRoute = CompressPdfTo2mbRouteImport.update({
+  id: '/compress-pdf-to-2mb',
+  path: '/compress-pdf-to-2mb',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompressPdfTo500kbRoute = CompressPdfTo500kbRouteImport.update({
+  id: '/compress-pdf-to-500kb',
+  path: '/compress-pdf-to-500kb',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompressPdfTo5mbRoute = CompressPdfTo5mbRouteImport.update({
+  id: '/compress-pdf-to-5mb',
+  path: '/compress-pdf-to-5mb',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -71,6 +107,12 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
   '/batch': typeof BatchRoute
+  '/compress-pdf-to-10mb': typeof CompressPdfTo10mbRoute
+  '/compress-pdf-to-1mb': typeof CompressPdfTo1mbRoute
+  '/compress-pdf-to-200kb': typeof CompressPdfTo200kbRoute
+  '/compress-pdf-to-2mb': typeof CompressPdfTo2mbRoute
+  '/compress-pdf-to-500kb': typeof CompressPdfTo500kbRoute
+  '/compress-pdf-to-5mb': typeof CompressPdfTo5mbRoute
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -82,6 +124,12 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
   '/batch': typeof BatchRoute
+  '/compress-pdf-to-10mb': typeof CompressPdfTo10mbRoute
+  '/compress-pdf-to-1mb': typeof CompressPdfTo1mbRoute
+  '/compress-pdf-to-200kb': typeof CompressPdfTo200kbRoute
+  '/compress-pdf-to-2mb': typeof CompressPdfTo2mbRoute
+  '/compress-pdf-to-500kb': typeof CompressPdfTo500kbRoute
+  '/compress-pdf-to-5mb': typeof CompressPdfTo5mbRoute
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -94,6 +142,12 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
   '/batch': typeof BatchRoute
+  '/compress-pdf-to-10mb': typeof CompressPdfTo10mbRoute
+  '/compress-pdf-to-1mb': typeof CompressPdfTo1mbRoute
+  '/compress-pdf-to-200kb': typeof CompressPdfTo200kbRoute
+  '/compress-pdf-to-2mb': typeof CompressPdfTo2mbRoute
+  '/compress-pdf-to-500kb': typeof CompressPdfTo500kbRoute
+  '/compress-pdf-to-5mb': typeof CompressPdfTo5mbRoute
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -107,6 +161,12 @@ export interface FileRouteTypes {
     | '/account'
     | '/auth'
     | '/batch'
+    | '/compress-pdf-to-10mb'
+    | '/compress-pdf-to-1mb'
+    | '/compress-pdf-to-200kb'
+    | '/compress-pdf-to-2mb'
+    | '/compress-pdf-to-500kb'
+    | '/compress-pdf-to-5mb'
     | '/privacy'
     | '/sitemap.xml'
     | '/terms'
@@ -118,6 +178,12 @@ export interface FileRouteTypes {
     | '/account'
     | '/auth'
     | '/batch'
+    | '/compress-pdf-to-10mb'
+    | '/compress-pdf-to-1mb'
+    | '/compress-pdf-to-200kb'
+    | '/compress-pdf-to-2mb'
+    | '/compress-pdf-to-500kb'
+    | '/compress-pdf-to-5mb'
     | '/privacy'
     | '/sitemap.xml'
     | '/terms'
@@ -129,6 +195,12 @@ export interface FileRouteTypes {
     | '/account'
     | '/auth'
     | '/batch'
+    | '/compress-pdf-to-10mb'
+    | '/compress-pdf-to-1mb'
+    | '/compress-pdf-to-200kb'
+    | '/compress-pdf-to-2mb'
+    | '/compress-pdf-to-500kb'
+    | '/compress-pdf-to-5mb'
     | '/privacy'
     | '/sitemap.xml'
     | '/terms'
@@ -141,6 +213,12 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   AuthRoute: typeof AuthRoute
   BatchRoute: typeof BatchRoute
+  CompressPdfTo10mbRoute: typeof CompressPdfTo10mbRoute
+  CompressPdfTo1mbRoute: typeof CompressPdfTo1mbRoute
+  CompressPdfTo200kbRoute: typeof CompressPdfTo200kbRoute
+  CompressPdfTo2mbRoute: typeof CompressPdfTo2mbRoute
+  CompressPdfTo500kbRoute: typeof CompressPdfTo500kbRoute
+  CompressPdfTo5mbRoute: typeof CompressPdfTo5mbRoute
   PrivacyRoute: typeof PrivacyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
@@ -176,6 +254,48 @@ declare module '@tanstack/react-router' {
       path: '/batch'
       fullPath: '/batch'
       preLoaderRoute: typeof BatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compress-pdf-to-10mb': {
+      id: '/compress-pdf-to-10mb'
+      path: '/compress-pdf-to-10mb'
+      fullPath: '/compress-pdf-to-10mb'
+      preLoaderRoute: typeof CompressPdfTo10mbRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compress-pdf-to-1mb': {
+      id: '/compress-pdf-to-1mb'
+      path: '/compress-pdf-to-1mb'
+      fullPath: '/compress-pdf-to-1mb'
+      preLoaderRoute: typeof CompressPdfTo1mbRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compress-pdf-to-200kb': {
+      id: '/compress-pdf-to-200kb'
+      path: '/compress-pdf-to-200kb'
+      fullPath: '/compress-pdf-to-200kb'
+      preLoaderRoute: typeof CompressPdfTo200kbRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compress-pdf-to-2mb': {
+      id: '/compress-pdf-to-2mb'
+      path: '/compress-pdf-to-2mb'
+      fullPath: '/compress-pdf-to-2mb'
+      preLoaderRoute: typeof CompressPdfTo2mbRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compress-pdf-to-500kb': {
+      id: '/compress-pdf-to-500kb'
+      path: '/compress-pdf-to-500kb'
+      fullPath: '/compress-pdf-to-500kb'
+      preLoaderRoute: typeof CompressPdfTo500kbRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compress-pdf-to-5mb': {
+      id: '/compress-pdf-to-5mb'
+      path: '/compress-pdf-to-5mb'
+      fullPath: '/compress-pdf-to-5mb'
+      preLoaderRoute: typeof CompressPdfTo5mbRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -221,6 +341,12 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   AuthRoute: AuthRoute,
   BatchRoute: BatchRoute,
+  CompressPdfTo10mbRoute: CompressPdfTo10mbRoute,
+  CompressPdfTo1mbRoute: CompressPdfTo1mbRoute,
+  CompressPdfTo200kbRoute: CompressPdfTo200kbRoute,
+  CompressPdfTo2mbRoute: CompressPdfTo2mbRoute,
+  CompressPdfTo500kbRoute: CompressPdfTo500kbRoute,
+  CompressPdfTo5mbRoute: CompressPdfTo5mbRoute,
   PrivacyRoute: PrivacyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
