@@ -23,7 +23,7 @@ function AccountPage() {
   const qc = useQueryClient();
   const [err, setErr] = useState("");
 
-  if (!ready) return <main className="mx-auto max-w-2xl px-5 py-16 text-muted-foreground">Loading…</main>;
+  if (!ready) return <main className="mx-auto max-w-2xl px-5 py-16 text-muted-foreground"><h1 className="sr-only">Your account</h1>Loading…</main>;
   if (!user) return (
     <main className="mx-auto max-w-md px-5 py-16 text-center">
       <h1 className="text-2xl font-bold">Your account</h1>
