@@ -248,7 +248,7 @@ export function Compressor() {
         {premium ? <span>Premium · unlimited</span> : <span className="flex items-center gap-2"><span className="flex gap-1">{Array.from({ length: FREE_DAILY }, (_, i) => <span key={i} className={`h-1.5 w-4 rounded-full ${i < used ? "bg-primary" : "bg-border"}`} />)}</span>{Math.min(used, FREE_DAILY)} of {FREE_DAILY} free today</span>}
       </div>
       {result?.ok && <AdSlot className="mt-5" />}
-      <input ref={input} type="file" accept="application/pdf,.pdf" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
+      <input ref={input} type="file" aria-label="Choose a PDF to compress" accept="application/pdf,.pdf" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
     </div>
   );
 }

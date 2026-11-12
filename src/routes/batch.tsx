@@ -150,7 +150,7 @@ function Batch() {
                   {it.status === "working" ? <Loader2 className="h-5 w-5 animate-spin text-primary" /> :
                     it.status === "done" ? <CheckCircle2 className="h-5 w-5 text-success" /> :
                     it.status === "failed" ? <button disabled={running} onClick={() => retry(it)} aria-label={`Retry ${it.file.name}`} title="Retry this file" className="tactile text-warning disabled:opacity-40"><RotateCcw className="h-5 w-5" /></button> :
-                    !running && <button aria-label="Remove" onClick={() => setItems((xs) => xs.filter((x) => x.id !== it.id))}><X className="h-5 w-5 text-muted-foreground" /></button>}
+                    !running && <button aria-label={`Remove ${it.file.name}`} onClick={() => setItems((xs) => xs.filter((x) => x.id !== it.id))}><X className="h-5 w-5 text-muted-foreground" /></button>}
                 </span>
               </li>
             ))}
@@ -162,7 +162,7 @@ function Batch() {
           {running ? "Compressing…" : "Compress all"}
         </button>
       </div>
-      <input ref={input} type="file" accept="application/pdf,.pdf" multiple hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
+      <input ref={input} type="file" aria-label="Add PDFs to the batch" accept="application/pdf,.pdf" multiple hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
       <AdSlot className="mt-6" />
     </main>
   );
