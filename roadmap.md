@@ -14,3 +14,7 @@
 - [x] Batch "email me the ZIP" — dropped (privacy)
 - [x] Ad slots for free users (AdSense; needs VITE_ADSENSE_CLIENT + VITE_ADSENSE_SLOT after approval)
 - [ ] Go live with payments (user completes steps in Payments tab)
+- [x] Size landing pages (6)
+- [x] Portal pages: IRS, USCIS, Common App, job sites (limits checked on official pages Nov 12, 2026)
+- [x] Use-case pages: job, government, school
+- [ ] Directory listings (Uneed, SaaSHub, AlternativeTo, Product Hunt) — user must submit with their accounts
