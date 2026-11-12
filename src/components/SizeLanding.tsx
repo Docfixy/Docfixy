@@ -3,14 +3,14 @@ import { ShieldCheck } from "lucide-react";
 import { Compressor } from "@/components/Compressor";
 import { Faq } from "@/components/Sections";
 import { seoHead, SITE_URL } from "@/components/Site";
-import { SIZE_PAGES, sizePage } from "@/lib/sizePages";
+import { SIZE_PAGES, sizePage, type SizePath } from "@/lib/sizePages";
 
-export const sizeHead = (path: string) => {
+export const sizeHead = (path: SizePath) => {
   const p = sizePage(path);
   return seoHead(path, p.title, p.description, [{ "@context": "https://schema.org", "@type": "WebApplication", name: `DocFixy — Compress PDF to ${p.label}`, url: SITE_URL + path, applicationCategory: "UtilitiesApplication", operatingSystem: "Any (web browser)", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } }]);
 };
 
-export function SizeLanding({ path }: { path: string }) {
+export function SizeLanding({ path }: { path: SizePath }) {
   const p = sizePage(path);
   return (
     <main>

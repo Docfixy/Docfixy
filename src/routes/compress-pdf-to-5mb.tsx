@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import type { SizePath } from "@/lib/sizePages";
 import { SizeLanding, sizeHead } from "@/components/SizeLanding";
 
-const PATH = "/compress-pdf-to-5mb";
+const PATH: SizePath = "/compress-pdf-to-5mb";
 
 export const Route = createFileRoute("/compress-pdf-to-5mb")({
   staticData: { sitemap: true },

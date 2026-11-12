@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useAccount } from "@/hooks/useAccount";
+import { SIZE_PAGES } from "@/lib/sizePages";
 import logoAsset from "@/assets/docfixy-logo.png.asset.json";
 
 export function Logo({ className = "" }: { className?: string }) {
@@ -83,6 +84,9 @@ export function Footer() {
     <footer className="mt-32 border-t bg-card">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:justify-between">
         <p>© {new Date().getFullYear()} DocFixy. Files are processed on your device.</p>
+        <nav aria-label="Compress to a size" className="flex flex-wrap gap-x-4 gap-y-1">
+          {SIZE_PAGES.map((s) => <Link key={s.path} to={s.path} className="hover:text-foreground">PDF to {s.label}</Link>)}
+        </nav>
         <div className="flex gap-5">
           <Link to="/privacy" className="hover:text-foreground">Privacy Policy</Link>
           <Link to="/terms" className="hover:text-foreground">Terms</Link>

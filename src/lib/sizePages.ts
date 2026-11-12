@@ -1,6 +1,8 @@
-export type SizePage = { path: string; label: string; mb: number; title: string; description: string; intro: string; uses: string };
-const mk = (slug: string, label: string, mb: number, uses: string, intro: string): SizePage => ({
-  path: `/compress-pdf-to-${slug}`, label, mb, uses, intro,
+export type SizeSlug = "200kb" | "500kb" | "1mb" | "2mb" | "5mb" | "10mb";
+export type SizePath = `/compress-pdf-to-${SizeSlug}`;
+export type SizePage = { path: SizePath; label: string; mb: number; title: string; description: string; intro: string; uses: string };
+const mk = (slug: SizeSlug, label: string, mb: number, uses: string, intro: string): SizePage => ({
+  path: `/compress-pdf-to-${slug}` as SizePath, label, mb, uses, intro,
   title: `Compress PDF to ${label} — Free, private | DocFixy`,
   description: `Make a PDF under ${label} in your browser. ${uses} Text stays selectable and the file never leaves your device.`,
 });
@@ -12,4 +14,4 @@ export const SIZE_PAGES: SizePage[] = [
   mk("5mb", "5 MB", 5, "Fits many job boards, tax portals and form uploads.", "Use this for multi-page scans, tax documents and longer applications that need to fit a 5 MB limit."),
   mk("10mb", "10 MB", 10, "Fits most email attachment and portal limits.", "Large scanned packets and image-heavy PDFs often need to get under 10 MB for email or upload portals. DocFixy usually gets there with almost no visible change."),
 ];
-export const sizePage = (path: string) => SIZE_PAGES.find((p) => p.path === path)!;
+export const sizePage = (path: SizePath) => SIZE_PAGES.find((p) => p.path === path)!;
