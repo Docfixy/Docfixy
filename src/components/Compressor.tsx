@@ -14,12 +14,12 @@ const MB = 1024 * 1024;
 const TARGETS = [10, 5, 2, 1];
 type Mode = "best" | "balanced" | "smallest" | "target";
 
-export function Compressor() {
+export function Compressor({ initialTargetMb }: { initialTargetMb?: number } = {}) {
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState("");
   const [mode, setMode] = useState<Mode>("target");
-  const [target, setTarget] = useState<number | "custom">(2);
-  const [custom, setCustom] = useState("3");
+  const [target, setTarget] = useState<number | "custom">(initialTargetMb === undefined ? 2 : TARGETS.includes(initialTargetMb) ? initialTargetMb : "custom");
+  const [custom, setCustom] = useState(initialTargetMb !== undefined && !TARGETS.includes(initialTargetMb) ? String(initialTargetMb) : "3");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState({ f: 0, label: "" });
   const [result, setResult] = useState<Result | null>(null);
