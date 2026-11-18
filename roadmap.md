@@ -18,3 +18,4 @@
 - [x] Portal pages: IRS, USCIS, Common App, job sites (limits checked on official pages Nov 12, 2026)
 - [x] Use-case pages: job, government, school
 - [ ] Directory listings (Uneed, SaaSHub, AlternativeTo, Product Hunt) — user must submit with their accounts
+- [x] US portal upload limits page (/pdf-upload-limits, checked Nov 18, 2026)

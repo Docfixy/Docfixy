@@ -105,6 +105,7 @@ export function Footer() {
             {USE_PAGES.map((u) => <FooterLink key={u.path}><Link to={u.path} className="hover:text-foreground">{FOOTER_USE_LABELS[u.path]}</Link></FooterLink>)}
           </FooterCol>
           <FooterCol title="Company">
+            <FooterLink><Link to="/pdf-upload-limits" className="hover:text-foreground">Portal upload limits</Link></FooterLink>
             <FooterLink><Link to="/privacy" className="hover:text-foreground">Privacy Policy</Link></FooterLink>
             <FooterLink><Link to="/terms" className="hover:text-foreground">Terms</Link></FooterLink>
             <FooterLink><a href="mailto:support@docfixy.com" className="hover:text-foreground">support@docfixy.com</a></FooterLink>

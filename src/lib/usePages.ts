@@ -1,5 +1,5 @@
 // Official upload limits — each checked on the official page on the date shown.
-export const CHECKED = "Nov 12, 2026";
+export const CHECKED = "Nov 18, 2026";
 export type UsePath = "/compress-pdf-for-irs" | "/compress-pdf-for-uscis" | "/compress-pdf-for-common-app" | "/compress-pdf-for-job-applications" | "/compress-pdf-for-government-forms" | "/compress-pdf-for-school-applications";
 export type Limit = { portal: string; limit: string; source: string; sourceLabel: string; note?: string };
 export const LIMITS = {
@@ -7,7 +7,9 @@ export const LIMITS = {
   uscis: { portal: "USCIS online filing (evidence uploads)", limit: "12 MB per file", source: "https://www.uscis.gov/online-filing-options", sourceLabel: "uscis.gov (page updated 10/07/2026)", note: "Older guides still quote 6 MB." },
   commonApp: { portal: "Common App (SAT score report PDF)", limit: "2,000 KB", source: "https://appsupport.commonapp.org/s/article/SAT-score-report-PDF-file-size-2000-KB", sourceLabel: "Common App Applicant Support" },
   indeed: { portal: "Indeed resume upload", limit: "No size published", source: "https://www.indeed.com/help/job-seekers/articles/4408783727629-uploading-a-resume-file-to-your-profile", sourceLabel: "Indeed Help Center", note: "Figures like 5 MB online aren't on Indeed's own pages." },
-  linkedin: { portal: "LinkedIn Easy Apply", limit: "No size found on LinkedIn Help", source: "https://www.linkedin.com/help/linkedin", sourceLabel: "LinkedIn Help", note: "Many users report a 2 MB error; we couldn't confirm it officially." },
+  linkedin: { portal: "LinkedIn Easy Apply", limit: "Under 2 MB recommended (Word or PDF)", source: "https://www.linkedin.com/help/linkedin/answer/a510363", sourceLabel: "LinkedIn Help", note: "LinkedIn calls this a recommendation, not a hard limit." },
+  handshake: { portal: "Handshake documents", limit: "1 MB per document (PDF, DOC, DOCX)", source: "https://support.joinhandshake.com/hc/en-us/articles/218692648-How-to-Upload-a-New-Document", sourceLabel: "Handshake Help Center", note: "Error shown: \"Max file size of 1MB exceeded.\"" },
+  usajobs: { portal: "USAJOBS resume upload", limit: "5 MB per resume", source: "https://usajobshelp.opm.gov/hc/en-us/articles/52879511643411-How-to-add-a-resume-to-your-profile", sourceLabel: "USAJOBS Help Center (OPM)", note: "Resumes must also be 2 pages or less; PDF portfolios aren't accepted." },
 } satisfies Record<string, Limit>;
 export type UsePage = { path: UsePath; h1: string; title: string; description: string; targetMb: number; lead: string; limits: Limit[]; why: string; related: UsePath[] };
 export const USE_PAGES: UsePage[] = [

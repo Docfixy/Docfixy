@@ -25,6 +25,7 @@ import { Route as CompressPdfTo200kbRouteImport } from './routes/compress-pdf-to
 import { Route as CompressPdfTo2mbRouteImport } from './routes/compress-pdf-to-2mb'
 import { Route as CompressPdfTo500kbRouteImport } from './routes/compress-pdf-to-500kb'
 import { Route as CompressPdfTo5mbRouteImport } from './routes/compress-pdf-to-5mb'
+import { Route as PdfUploadLimitsRouteImport } from './routes/pdf-upload-limits'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -114,6 +115,11 @@ const CompressPdfTo5mbRoute = CompressPdfTo5mbRouteImport.update({
   path: '/compress-pdf-to-5mb',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PdfUploadLimitsRoute = PdfUploadLimitsRouteImport.update({
+  id: '/pdf-upload-limits',
+  path: '/pdf-upload-limits',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -158,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/compress-pdf-to-2mb': typeof CompressPdfTo2mbRoute
   '/compress-pdf-to-500kb': typeof CompressPdfTo500kbRoute
   '/compress-pdf-to-5mb': typeof CompressPdfTo5mbRoute
+  '/pdf-upload-limits': typeof PdfUploadLimitsRoute
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -181,6 +188,7 @@ export interface FileRoutesByTo {
   '/compress-pdf-to-2mb': typeof CompressPdfTo2mbRoute
   '/compress-pdf-to-500kb': typeof CompressPdfTo500kbRoute
   '/compress-pdf-to-5mb': typeof CompressPdfTo5mbRoute
+  '/pdf-upload-limits': typeof PdfUploadLimitsRoute
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -205,6 +213,7 @@ export interface FileRoutesById {
   '/compress-pdf-to-2mb': typeof CompressPdfTo2mbRoute
   '/compress-pdf-to-500kb': typeof CompressPdfTo500kbRoute
   '/compress-pdf-to-5mb': typeof CompressPdfTo5mbRoute
+  '/pdf-upload-limits': typeof PdfUploadLimitsRoute
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -230,6 +239,7 @@ export interface FileRouteTypes {
     | '/compress-pdf-to-2mb'
     | '/compress-pdf-to-500kb'
     | '/compress-pdf-to-5mb'
+    | '/pdf-upload-limits'
     | '/privacy'
     | '/sitemap.xml'
     | '/terms'
@@ -253,6 +263,7 @@ export interface FileRouteTypes {
     | '/compress-pdf-to-2mb'
     | '/compress-pdf-to-500kb'
     | '/compress-pdf-to-5mb'
+    | '/pdf-upload-limits'
     | '/privacy'
     | '/sitemap.xml'
     | '/terms'
@@ -276,6 +287,7 @@ export interface FileRouteTypes {
     | '/compress-pdf-to-2mb'
     | '/compress-pdf-to-500kb'
     | '/compress-pdf-to-5mb'
+    | '/pdf-upload-limits'
     | '/privacy'
     | '/sitemap.xml'
     | '/terms'
@@ -300,6 +312,7 @@ export interface RootRouteChildren {
   CompressPdfTo2mbRoute: typeof CompressPdfTo2mbRoute
   CompressPdfTo500kbRoute: typeof CompressPdfTo500kbRoute
   CompressPdfTo5mbRoute: typeof CompressPdfTo5mbRoute
+  PdfUploadLimitsRoute: typeof PdfUploadLimitsRoute
   PrivacyRoute: typeof PrivacyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
@@ -421,6 +434,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompressPdfTo5mbRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pdf-upload-limits': {
+      id: '/pdf-upload-limits'
+      path: '/pdf-upload-limits'
+      fullPath: '/pdf-upload-limits'
+      preLoaderRoute: typeof PdfUploadLimitsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -476,6 +496,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompressPdfTo2mbRoute: CompressPdfTo2mbRoute,
   CompressPdfTo500kbRoute: CompressPdfTo500kbRoute,
   CompressPdfTo5mbRoute: CompressPdfTo5mbRoute,
+  PdfUploadLimitsRoute: PdfUploadLimitsRoute,
   PrivacyRoute: PrivacyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
