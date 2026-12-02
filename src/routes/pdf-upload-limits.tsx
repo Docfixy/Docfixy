@@ -42,7 +42,7 @@ function LimitsPage() {
       </div>
       <p className="mt-3 text-xs text-muted-foreground">Portals change their rules. Check the official page before an important deadline.</p>
       <h2 className="mt-12 text-xl font-bold">Your file never leaves your device</h2>
-      <p className="mt-3 leading-relaxed text-muted-foreground">DocFixy compresses in your browser, keeps text selectable for applicant tracking systems, and tells you honestly when a limit can't be reached without visible quality loss.</p>
+      <p className="mt-3 leading-relaxed text-muted-foreground">DocFixy compresses in your browser, keeps existing PDF text by default, and shows whether the result fits your target.</p>
     </main>
   );
 }

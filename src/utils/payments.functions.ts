@@ -1,9 +1,17 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { isPriceId, type PriceId } from "@/lib/plans";
+import { isCheckoutSessionId } from "@/lib/stripe";
 import { type StripeEnv, createStripeClient, getStripeErrorMessage } from "@/lib/stripe.server";
+import { confirmCheckout } from "@/lib/checkout.server";
 
 type CheckoutSessionResult = { clientSecret: string } | { error: string };
-const PRICES = ["day_pass_once", "premium_monthly"] as const;
+
+function validateEnvironment(environment: StripeEnv) {
+  if (environment !== "sandbox" && environment !== "live") throw new Error("Invalid environment");
+  return environment;
+}
 
 async function resolveOrCreateCustomer(
   stripe: ReturnType<typeof createStripeClient>,
@@ -34,9 +42,9 @@ async function resolveOrCreateCustomer(
 // Signed-in only: the purchase must attach to an account so access can be granted.
 export const createCheckoutSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { priceId: string; returnUrl: string; environment: StripeEnv }) => {
-    if (!(PRICES as readonly string[]).includes(data.priceId)) throw new Error("Invalid priceId");
-    if (data.environment !== "sandbox" && data.environment !== "live") throw new Error("Invalid environment");
+  .validator((data: { priceId: PriceId; environment: StripeEnv }) => {
+    if (!isPriceId(data.priceId)) throw new Error("Invalid priceId");
+    validateEnvironment(data.environment);
     return data;
   })
   .handler(async ({ data, context }): Promise<CheckoutSessionResult> => {
@@ -47,7 +55,8 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
       const prices = await stripe.prices.list({ lookup_keys: [data.priceId] });
       if (!prices.data.length) throw new Error("Price not found");
       const stripePrice = prices.data[0]!;
-      const isRecurring = stripePrice.type === "recurring";
+      const isRecurring = data.priceId === "premium_monthly";
+      if ((stripePrice.type === "recurring") !== isRecurring) throw new Error("Checkout price type does not match the plan");
       const customerId = await resolveOrCreateCustomer(stripe, { email, userId });
 
       let productDescription: string | undefined;
@@ -60,22 +69,35 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
         line_items: [{ price: stripePrice.id, quantity: 1 }],
         mode: isRecurring ? "subscription" : "payment",
         ui_mode: "embedded_page",
-        return_url: data.returnUrl,
+        return_url: `${new URL(getRequest().url).origin}/checkout/return?session_id={CHECKOUT_SESSION_ID}`,
+        redirect_on_completion: "always",
         customer: customerId,
         managed_payments: { enabled: true },
         metadata: { userId, priceId: data.priceId, managed_payments: "true" },
         ...(!isRecurring && { payment_intent_data: { description: productDescription } }),
         ...(isRecurring && { subscription_data: { metadata: { userId } } }),
       } as Parameters<typeof stripe.checkout.sessions.create>[0]);
-      return { clientSecret: session.client_secret ?? "" };
+      if (!session.client_secret) throw new Error("Stripe did not initialize checkout");
+      return { clientSecret: session.client_secret };
     } catch (error) {
       return { error: getStripeErrorMessage(error) };
     }
   });
 
+export const getCheckoutStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((data: { sessionId: string; environment: StripeEnv }) => {
+    validateEnvironment(data.environment);
+    if (!isCheckoutSessionId(data.sessionId)) {
+      throw new Error("Invalid checkout session");
+    }
+    return data;
+  })
+  .handler(({ data, context }) => confirmCheckout(data.sessionId, data.environment, context));
+
 export const createPortalSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { returnUrl?: string; environment: StripeEnv }) => data)
+  .validator((data: { environment: StripeEnv }) => ({ environment: validateEnvironment(data.environment) }))
   .handler(async ({ data, context }): Promise<{ url: string } | { error: string }> => {
     const { data: sub } = await context.supabase
       .from("subscriptions")
@@ -90,7 +112,7 @@ export const createPortalSession = createServerFn({ method: "POST" })
       const stripe = createStripeClient(data.environment);
       const portal = await stripe.billingPortal.sessions.create({
         customer: sub.stripe_customer_id,
-        ...(data.returnUrl && { return_url: data.returnUrl }),
+        return_url: `${new URL(getRequest().url).origin}/account`,
       });
       return { url: portal.url };
     } catch (error) {

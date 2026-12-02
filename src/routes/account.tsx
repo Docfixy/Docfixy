@@ -39,9 +39,13 @@ function AccountPage() {
   }
   async function billing() {
     setErr("");
-    const r = await createPortalSession({ data: { environment: getStripeEnvironment(), returnUrl: window.location.href } });
-    if ("error" in r) return setErr(r.error);
-    window.open(r.url, "_blank");
+    try {
+      const r = await createPortalSession({ data: { environment: getStripeEnvironment() } });
+      if ("error" in r) return setErr(r.error);
+      window.location.assign(r.url);
+    } catch {
+      setErr("Billing couldn’t load. Please try again or contact support@docfixy.com.");
+    }
   }
 
   const label = plan === "premium" ? "Premium" : plan === "pass" ? "24-hour pass" : "Free";
@@ -73,7 +77,7 @@ function AccountPage() {
         {plan === "pass" && passExpiresAt && (
           <div className="mt-5 space-y-3">
             <PassCountdown expiresAt={passExpiresAt} />
-            <p className="text-xs text-muted-foreground">Your pass ends exactly 24 hours after purchase ({passExpiresAt.toLocaleString()}). Access switches back to Free automatically.</p>
+            <p className="text-xs text-muted-foreground">Your pass ends on {passExpiresAt.toLocaleString()}. Access switches back to Free automatically.</p>
             {soon && <p className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm">Your Day Pass expires soon. Renew for another 24 hours or switch to monthly.</p>}
             <div className="flex flex-wrap gap-2">
               <BuyButton priceId="day_pass_once" className="rounded-md border px-4 py-2.5 text-sm font-semibold hover:bg-accent">Renew 24 hours · $1.99</BuyButton>

@@ -1,12 +1,14 @@
-import { batchLimit, BATCH_PREMIUM, FREE_DAILY, maxFileBytes } from "@/lib/plans";
+import { batchLimit, BATCH_PREMIUM, compressionAllowanceMessage, maxFileBytes } from "@/lib/plans";
 import { useAccount } from "@/hooks/useAccount";
 import { AdSlot } from "@/components/AccountBits";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CloudImport, SaveToDrive } from "@/components/CloudButtons";
 import { UploadCloud, FileText, Download, X, CheckCircle2, Loader2, RotateCcw } from "lucide-react";
-import { compressPdf, formatBytes, PRESETS, LEVEL_LABEL } from "@/lib/compress";
+import { compressPdf, formatBytes, PRESETS, LEVEL_LABEL, targetBytes } from "@/lib/compress";
 import { seoHead } from "@/components/Site";
+import { CompressionChoices, PDF_TARGETS, RasterizationOption } from "@/components/CompressionSettings";
+import { buildBatchZip } from "@/lib/batchZip";
 
 export const Route = createFileRoute("/batch")({
   staticData: { sitemap: true },
@@ -14,64 +16,95 @@ export const Route = createFileRoute("/batch")({
   component: Batch,
 });
 
-const MB = 1024 * 1024;
 type Item = { id: string; file: File; status: "queued" | "working" | "done" | "failed"; progress: number; out?: Uint8Array | undefined; note?: string | undefined };
 type Mode = "target" | "best" | "balanced" | "smallest";
+const MODES: [Mode, string][] = [["best", LEVEL_LABEL.best], ["balanced", LEVEL_LABEL.balanced], ["smallest", LEVEL_LABEL.smallest], ["target", "Target size"]];
+const TARGET_CHOICES = PDF_TARGETS.map((size): [string, string] => [String(size), `Under ${size} MB`]);
 
 function Batch() {
   const { premium: IS_PREMIUM, consume } = useAccount();
   const MAX_FILES = batchLimit(IS_PREMIUM);
-  const [items, setItems] = useState<Item[]>([]);
+  const [{ items, msg }, setQueue] = useState<{ items: Item[]; msg: string }>({ items: [], msg: "" });
   const [mode, setMode] = useState<Mode>("target");
   const [target, setTarget] = useState(2);
+  const [allowRasterization, setAllowRasterization] = useState(false);
   const [running, setRunning] = useState(false);
-  const [msg, setMsg] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const operation = useRef<AbortController | null>(null);
+  useEffect(() => () => operation.current?.abort(), []);
 
-  const patch = (id: string, p: Partial<Item>) => setItems((xs) => xs.map((x) => (x.id === id ? { ...x, ...p } : x)));
+  const patch = (id: string, p: Partial<Item>) => setQueue((current) => ({
+    ...current, items: current.items.map((item) => item.id === id ? { ...item, ...p } : item),
+  }));
 
   function add(list: FileList | File[] | null) {
-    if (!list) return;
-    const pdfs = [...list].filter((f) => f.name.toLowerCase().endsWith(".pdf") && f.size <= maxFileBytes(IS_PREMIUM));
-    setItems((xs) => {
-      const room = MAX_FILES - xs.length;
-      setMsg(pdfs.length > room ? (IS_PREMIUM ? `You can queue up to ${MAX_FILES} PDFs at once.` : `Free plan batches up to ${MAX_FILES} PDFs. Upgrade to batch up to ${BATCH_PREMIUM}.`) : "");
-      return [...xs, ...pdfs.slice(0, Math.max(0, room)).map((file) => ({ id: crypto.randomUUID(), file, status: "queued" as const, progress: 0 }))];
+    if (!list?.length || operation.current) return;
+    const pdfs = [...list].filter((f) =>
+      (f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf")) &&
+      f.size <= maxFileBytes(IS_PREMIUM),
+    );
+    const added = pdfs.map((file) => ({ id: crypto.randomUUID(), file, status: "queued" as const, progress: 0 }));
+    const skipped = list.length - pdfs.length;
+    setQueue((current) => {
+      const room = Math.max(0, MAX_FILES - current.items.length);
+      const messages: string[] = [];
+      if (skipped) messages.push(`Skipped ${skipped} ${skipped === 1 ? "file" : "files"}. Choose PDFs up to ${IS_PREMIUM ? 200 : 20} MB each.`);
+      if (added.length > room) messages.push(`This batch can hold up to ${MAX_FILES} PDFs.`);
+      return { items: [...current.items, ...added.slice(0, room)], msg: messages.join(" ") };
     });
   }
 
-  // One file at a time keeps memory steady on big jobs; a failure never stops the rest.
-  async function runOne(it: Item) {
-    patch(it.id, { status: "working", progress: 0, note: undefined, out: undefined });
+  // One file at a time limits memory use. A bad PDF won't stop the rest.
+  async function runFiles(queue: Item[]) {
+    if (operation.current || !queue.length) return;
+    const controller = new AbortController();
+    operation.current = controller;
+    setRunning(true);
+    const bytesLimit = targetBytes(target);
     try {
-      const r = await compressPdf(it.file,
-        mode === "target" ? { kind: "target", bytes: target * MB } : { kind: "preset", preset: PRESETS[mode] },
-        (f) => patch(it.id, { progress: f }));
-      if (r.ok && !(await consume())) { patch(it.id, { status: "failed", note: `Free daily limit of ${FREE_DAILY} reached — upgrade to keep going` }); return; }
-      if (r.ok) patch(it.id, { status: "done", progress: 1, out: r.bytes, note: r.note === "best-effort" ? `Couldn't reach ${target} MB readably — smallest readable version` : r.note === "forms-kept" ? "Form fields kept working" : r.note === "already-optimized" ? "Already optimized" : undefined });
-      else patch(it.id, { status: "failed", note: r.reason === "no-gain" ? "Already optimized" : `Can't reach ${target} MB readably` });
-    } catch {
-      patch(it.id, { status: "failed", note: "Couldn't read this PDF (encrypted or damaged)" });
+      for (const item of queue) {
+        if (controller.signal.aborted) break;
+        patch(item.id, { status: "working", progress: 0, note: undefined, out: undefined });
+        try {
+          const result = await compressPdf(
+            item.file,
+            mode === "target" ? { kind: "target", bytes: bytesLimit } : { kind: "preset", preset: PRESETS[mode] },
+            (progress) => patch(item.id, { progress }),
+            { allowRasterization, signal: controller.signal },
+          );
+          if (!result.ok) {
+            patch(item.id, { status: "failed", note: result.reason === "no-gain" ? "Already optimized" : `Couldn't meet the ${target} MB limit` });
+            continue;
+          }
+          if (result.size < item.file.size) {
+            const allowance = await consume();
+            if (allowance !== "allowed") {
+              patch(item.id, { status: "failed", note: compressionAllowanceMessage(allowance) });
+              break;
+            }
+          }
+          if (controller.signal.aborted) break;
+          const targetNote = result.hitTarget === null ? undefined
+            : `${result.hitTarget ? "Meets" : "Exceeds"} the ${target} MB limit (${result.size.toLocaleString()} bytes).`;
+          const originalNote = result.size === item.file.size ? "Original kept." : undefined;
+          patch(item.id, {
+            status: "done", progress: 1, out: result.bytes,
+            note: [targetNote, originalNote].filter(Boolean).join(" ") || undefined,
+          });
+        } catch {
+          if (!controller.signal.aborted) {
+            patch(item.id, { status: "failed", note: "Couldn't read this PDF (encrypted or damaged)" });
+          }
+        }
+      }
+    } finally {
+      operation.current = null;
+      if (!controller.signal.aborted) setRunning(false);
     }
   }
 
-  async function runAll() {
-    setRunning(true);
-    for (const it of items.filter((x) => x.status === "queued" || x.status === "failed")) await runOne(it);
-    setRunning(false);
-  }
-
-  async function retry(it: Item) {
-    setRunning(true);
-    await runOne(it);
-    setRunning(false);
-  }
-
-  async function buildZip() {
-    const { default: JSZip } = await import("jszip");
-    const zip = new JSZip();
-    for (const it of items) if (it.out) zip.file(it.file.name.replace(/\.pdf$/i, "") + "-compressed.pdf", it.out);
-    return zip.generateAsync({ type: "blob", mimeType: "application/zip" });
+  function buildZip() {
+    return buildBatchZip(items.flatMap((item) => item.out ? [{ name: item.file.name, bytes: item.out }] : []));
   }
   async function downloadZip() {
     const blob = await buildZip();
@@ -105,17 +138,12 @@ function Batch() {
       </div>
 
       <div className="rounded-xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6">
-        <div className="mb-5 flex flex-wrap items-center gap-2">
-          {(["best", "balanced", "smallest", "target"] as const).map((k) => (
-            <button key={k} disabled={running} onClick={() => setMode(k)}
-              className={`rounded-lg border px-3 py-2 text-sm font-medium ${mode === k ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent"}`}>
-              {k === "target" ? "Target size" : LEVEL_LABEL[k]}
-            </button>
-          ))}
-          {mode === "target" && [10, 5, 2, 1].map((t) => (
-            <button key={t} disabled={running} onClick={() => setTarget(t)}
-              className={`rounded-full border px-3 py-1.5 text-sm ${target === t ? "border-primary bg-accent font-semibold text-primary" : "hover:bg-accent"}`}>Under {t} MB</button>
-          ))}
+        <div className="mb-5 space-y-3">
+          <CompressionChoices label="Compression mode" value={mode} choices={MODES}
+            disabled={running} onChange={setMode} />
+          {mode === "target" && <CompressionChoices label="Target size" value={String(target)}
+            choices={TARGET_CHOICES} disabled={running} onChange={(value) => setTarget(Number(value))} />}
+          <RasterizationOption checked={allowRasterization} disabled={running} onChange={setAllowRasterization} />
         </div>
 
         <button type="button" onClick={() => input.current?.click()} disabled={running || items.length >= MAX_FILES}
@@ -127,7 +155,7 @@ function Batch() {
         </button>
         <CloudImport multi disabled={running || items.length >= MAX_FILES} onFiles={add} />
         {done.length > 0 && !running && <div className="mt-3"><SaveToDrive getBlob={buildZip} name="docfixy-compressed.zip" label="Save ZIP to Google Drive" /></div>}
-        {msg && <p className="mt-3 text-sm text-destructive">{msg}</p>}
+        {msg && <p role="status" className="mt-3 text-sm text-destructive">{msg}</p>}
 
         {items.length > 0 && (
           <ul className="mt-5 divide-y">
@@ -146,18 +174,18 @@ function Batch() {
                   </div>
                   {it.note && <p className="mt-1 text-xs text-muted-foreground">{it.note}</p>}
                 </div>
-                <span className="w-6 shrink-0" aria-live="polite">
-                  {it.status === "working" ? <Loader2 className="h-5 w-5 animate-spin text-primary" /> :
-                    it.status === "done" ? <CheckCircle2 className="h-5 w-5 text-success" /> :
-                    it.status === "failed" ? <button disabled={running} onClick={() => retry(it)} aria-label={`Retry ${it.file.name}`} title="Retry this file" className="tactile text-warning disabled:opacity-40"><RotateCcw className="h-5 w-5" /></button> :
-                    !running && <button aria-label={`Remove ${it.file.name}`} onClick={() => setItems((xs) => xs.filter((x) => x.id !== it.id))}><X className="h-5 w-5 text-muted-foreground" /></button>}
-                </span>
+                <div className="flex shrink-0 items-center gap-2">
+                  {it.status === "working" && <Loader2 aria-label="Compressing" className="h-5 w-5 animate-spin text-primary" />}
+                  {it.status === "done" && <CheckCircle2 aria-label="Completed" className="h-5 w-5 text-success" />}
+                  {it.status === "failed" && <button type="button" disabled={running} onClick={() => runFiles([it])} aria-label={`Retry ${it.file.name}`} title="Retry this file" className="tactile text-warning disabled:opacity-40"><RotateCcw className="h-5 w-5" /></button>}
+                  {!running && <button type="button" aria-label={`Remove ${it.file.name}`} onClick={() => setQueue((current) => ({ items: current.items.filter((item) => item.id !== it.id), msg: "" }))}><X className="h-5 w-5 text-muted-foreground" /></button>}
+                </div>
               </li>
             ))}
           </ul>
         )}
 
-        <button onClick={runAll} disabled={running || !items.some((x) => x.status === "queued" || x.status === "failed")}
+        <button onClick={() => runFiles(items.filter((item) => item.status === "queued" || item.status === "failed"))} disabled={running || !items.some((x) => x.status === "queued" || x.status === "failed")}
           className="mt-5 w-full rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40">
           {running ? "Compressing…" : "Compress all"}
         </button>

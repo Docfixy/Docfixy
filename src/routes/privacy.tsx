@@ -16,7 +16,7 @@ export const Route = createFileRoute("/privacy")({
       <ul>
         <li><strong>Account details:</strong> if you sign in, your email address (and name and profile picture if you use Google sign-in).</li>
         <li><strong>Purchase records:</strong> your plan, Day Pass expiry and subscription status. Card details are handled by Stripe; we never see or store them.</li>
-        <li><strong>Usage counts:</strong> to apply the free daily limit, we count how many compressions run per day. We link this count to a one-way scrambled (hashed) version of your IP address and a random device ID, so we can't recover your actual IP from it. We store counts only, never file names or contents.</li>
+        <li><strong>Usage counts:</strong> to apply the free daily limit, we count how many compressions run per day. We count usage per signed-in account or random device ID. A separate limit for shared networks uses a hashed IP address. We store counts only, never file names or contents.</li>
         <li><strong>Basic technical data:</strong> standard server logs and anonymous visit statistics (pages viewed, browser type, country) used to keep the site running and improve it.</li>
       </ul>
 
