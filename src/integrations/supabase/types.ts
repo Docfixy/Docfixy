@@ -57,6 +57,7 @@ export type Database = {
           status: string
           stripe_customer_id: string
           stripe_subscription_id: string
+          stripe_sync_started_at: string | null
           updated_at: string | null
           user_id: string
         }
@@ -72,6 +73,7 @@ export type Database = {
           status?: string
           stripe_customer_id: string
           stripe_subscription_id: string
+          stripe_sync_started_at?: string | null
           updated_at?: string | null
           user_id: string
         }
@@ -87,6 +89,7 @@ export type Database = {
           status?: string
           stripe_customer_id?: string
           stripe_subscription_id?: string
+          stripe_sync_started_at?: string | null
           updated_at?: string | null
           user_id?: string
         }
@@ -119,9 +122,39 @@ export type Database = {
         Args: { _limit: number; _subjects: string[] }
         Returns: number
       }
+      compression_usage: {
+        Args: {
+          _primary_subject: string
+          _network_subject: string | null
+          _daily_limit: number
+          _network_limit: number
+          _consume: boolean
+        }
+        Returns: { used: number; decision: "allowed" | "daily-limit" | "network-limit" }[]
+      }
       has_premium: {
         Args: { check_env: string; user_uuid: string }
         Returns: boolean
+      }
+      grant_paid_day_pass: {
+        Args: { _user_id: string; _stripe_session_id: string; _environment: string }
+        Returns: undefined
+      }
+      sync_paid_subscription: {
+        Args: {
+          _user_id: string
+          _stripe_subscription_id: string
+          _stripe_customer_id: string
+          _product_id: string
+          _price_id: string
+          _status: string
+          _current_period_start: string | null
+          _current_period_end: string | null
+          _cancel_at_period_end: boolean
+          _environment: string
+          _sync_started_at: string
+        }
+        Returns: undefined
       }
     }
     Enums: {

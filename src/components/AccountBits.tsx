@@ -63,10 +63,10 @@ export function AdSlot({ className = "", slot = AD_SLOTS.inline }: { className?:
   }, [client, premium, ready]);
   if (!ready || premium) return null;
   return (
-    <aside aria-label="Advertisement" className={`rounded-lg border bg-card p-3 ${className}`}>
+    <aside aria-label="Advertisement" className={`ad-slot rounded-lg border bg-card p-3 ${className}`}>
       <div className="mb-2 flex items-center justify-between text-[11px] uppercase tracking-wide text-muted-foreground">
         <span>Ad</span>
-        <Link to="/" hash="pricing" className="normal-case tracking-normal hover:text-foreground">Remove ads with Premium</Link>
+        <Link to="/" hash="pricing" activeOptions={{ includeHash: true, exact: true }} className="normal-case tracking-normal hover:text-foreground">Remove ads with Premium</Link>
       </div>
       {client && slot ? (
         <ins className="adsbygoogle block" style={{ display: "block", minHeight: 90 }} data-ad-client={client} data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true" />

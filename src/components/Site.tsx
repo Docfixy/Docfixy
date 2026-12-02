@@ -57,7 +57,7 @@ export function Header() {
           ) : (
             <Link to="/auth" className="tactile rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground">Sign in</Link>
           )}
-          {plan === "free" && <Link to="/" hash="pricing" className="tactile inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90">Get Premium</Link>}
+          {plan === "free" && <Link to="/" hash="pricing" activeOptions={{ includeHash: true, exact: true }} className="tactile inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90">Get Premium</Link>}
         </div>
         <button aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}
           className="tactile grid h-10 w-10 place-items-center rounded-md hover:bg-muted md:hidden">
@@ -72,7 +72,7 @@ export function Header() {
           ))}
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Link to={user ? "/account" : "/auth"} onClick={() => setOpen(false)} className="rounded-md border py-2.5 text-center text-sm font-semibold">{user ? "Account" : "Sign in"}</Link>
-            <Link to="/" hash="pricing" onClick={() => setOpen(false)} className="rounded-md bg-primary py-2.5 text-center text-sm font-semibold text-primary-foreground">Get Premium</Link>
+            <Link to="/" hash="pricing" activeOptions={{ includeHash: true, exact: true }} onClick={() => setOpen(false)} className="rounded-md bg-primary py-2.5 text-center text-sm font-semibold text-primary-foreground">Get Premium</Link>
           </div>
         </div>
       )}
@@ -96,7 +96,7 @@ export function Footer() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="max-w-xs">
             <Link to="/" className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground"><Logo className="h-7 w-7" /> DocFixy</Link>
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Compress PDFs to the exact size you need. Files are processed on your device and never uploaded.</p>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Compress PDFs for upload limits. Files are processed on your device and never uploaded.</p>
           </div>
           <FooterCol title="Compress to a size">
             {SIZE_PAGES.map((s) => <FooterLink key={s.path}><Link to={s.path} className="hover:text-foreground">PDF to {s.label}</Link></FooterLink>)}

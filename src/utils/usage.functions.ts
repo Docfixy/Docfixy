@@ -1,55 +1,65 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
-import { FREE_DAILY } from "@/lib/plans";
+import { FREE_DAILY, FREE_NETWORK_DAILY } from "@/lib/plans";
 
-// Counts compressions only (never file data). Subjects are salted hashes of IP, device id and account.
-async function sha(s: string) {
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("docfixy:" + s));
-  return Buffer.from(new Uint8Array(d)).toString("hex").slice(0, 40);
+type UsageInput = { deviceId: string; env: "sandbox" | "live" };
+
+// Reuse existing counters for the current UTC day when deploying the new limits.
+async function subjectHash(value: string) {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode("docfixy:" + value),
+  );
+  return Buffer.from(new Uint8Array(digest)).toString("hex").slice(0, 40);
 }
 
-async function identify(deviceId: string, env: "sandbox" | "live") {
-  const req = getRequest();
-  const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+function validate(data: UsageInput) {
+  if (typeof data.deviceId !== "string" || !/^[a-zA-Z0-9-]{8,64}$/.test(data.deviceId)) {
+    throw new Error("Invalid device");
+  }
+  if (data.env !== "sandbox" && data.env !== "live") throw new Error("Invalid environment");
+  return data;
+}
+
+async function checkUsage({ deviceId, env }: UsageInput, consume: boolean) {
+  const headers = getRequest().headers;
+  const ip =
+    headers.get("cf-connecting-ip") || headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  let userId: string | null = null;
-  const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+  const token = headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+  let userId: string | undefined;
   if (token) {
-    const { data } = await supabaseAdmin.auth.getUser(token);
-    userId = data.user?.id ?? null;
+    const { data, error } = await supabaseAdmin.auth.getUser(token);
+    if (error && (!error.status || error.status >= 500)) throw error;
+    userId = data.user?.id;
   }
-  let premium = false;
   if (userId) {
-    const { data } = await supabaseAdmin.rpc("has_premium", { user_uuid: userId, check_env: env });
-    premium = !!data;
+    const { data, error } = await supabaseAdmin.rpc("has_premium", {
+      user_uuid: userId,
+      check_env: env,
+    });
+    if (error) throw error;
+    if (data) return { used: 0, limit: FREE_DAILY, premium: true, decision: "allowed" as const };
   }
-  const subjects = [`ip:${await sha(ip)}`, `dev:${await sha(deviceId)}`];
-  if (userId) subjects.push(`user:${userId}`);
-  return { supabaseAdmin, subjects, premium };
-}
 
-const validate = (d: { deviceId: string; env: "sandbox" | "live" }) => {
-  if (typeof d.deviceId !== "string" || !/^[a-zA-Z0-9-]{8,64}$/.test(d.deviceId)) throw new Error("Invalid device");
-  if (d.env !== "sandbox" && d.env !== "live") throw new Error("Invalid env");
-  return d;
-};
+  const { data, error } = await supabaseAdmin
+    .rpc("compression_usage", {
+      _primary_subject: userId ? `user:${userId}` : `dev:${await subjectHash(deviceId)}`,
+      _network_subject: ip ? `ip:${await subjectHash(ip)}` : null,
+      _daily_limit: FREE_DAILY,
+      _network_limit: FREE_NETWORK_DAILY,
+      _consume: consume,
+    })
+    .single();
+  if (error) throw error;
+  if (!data) throw new Error("Missing compression allowance");
+  return { used: data.used, limit: FREE_DAILY, premium: false, decision: data.decision };
+}
 
 export const getUsageStatus = createServerFn({ method: "POST" })
-  .inputValidator(validate)
-  .handler(async ({ data }) => {
-    const { supabaseAdmin, subjects, premium } = await identify(data.deviceId, data.env);
-    if (premium) return { used: 0, limit: FREE_DAILY, premium: true };
-    const today = new Date().toISOString().slice(0, 10);
-    const { data: rows } = await supabaseAdmin.from("usage_counts").select("count").in("subject", subjects).eq("day", today);
-    const used = Math.max(0, ...(rows ?? []).map((r) => r.count));
-    return { used, limit: FREE_DAILY, premium: false };
-  });
+  .validator(validate)
+  .handler(({ data }) => checkUsage(data, false));
 
 export const recordCompression = createServerFn({ method: "POST" })
-  .inputValidator(validate)
-  .handler(async ({ data }) => {
-    const { supabaseAdmin, subjects, premium } = await identify(data.deviceId, data.env);
-    if (premium) return { allowed: true, used: 0, premium: true };
-    const { data: n } = await supabaseAdmin.rpc("bump_usage", { _subjects: subjects, _limit: FREE_DAILY });
-    return n === -1 ? { allowed: false, used: FREE_DAILY, premium: false } : { allowed: true, used: n ?? 0, premium: false };
-  });
+  .validator(validate)
+  .handler(({ data }) => checkUsage(data, true));

@@ -12,6 +12,12 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  function startCompressing() {
+    const compressor = document.getElementById("compress");
+    compressor?.scrollIntoView();
+    (document.getElementById("choose-pdf") ?? compressor)?.focus({ preventScroll: true });
+  }
+
   return (
     <main className="relative">
       <section className="mx-auto max-w-6xl px-5 pt-14 pb-4 sm:pt-20">
@@ -23,7 +29,7 @@ function Index() {
             Compress a PDF to the size you need
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-[17px] leading-relaxed text-muted-foreground text-pretty">
-            Set a limit like 2 MB for a job portal or 5 MB for a tax form. DocFixy keeps text sharp and selectable, and tells you honestly when a limit isn't reachable.
+            Set a limit like 2 MB for a job portal or 5 MB for a tax form. DocFixy keeps the original PDF structure by default and tells you when the result is still over your limit.
           </p>
         </div>
         <div className="mx-auto max-w-3xl">
@@ -42,9 +48,9 @@ function Index() {
         </div>
       </section>
 
-      <section className="mx-auto mt-14 max-w-3xl px-5">
-        <AdSlot slot={AD_SLOTS.display} />
-      </section>
+      <div className="mx-auto max-w-3xl px-5">
+        <AdSlot className="mt-14" slot={AD_SLOTS.display} />
+      </div>
 
       <section id="how-it-works" className="mx-auto mt-28 max-w-6xl scroll-mt-24 px-5">
         <SectionLabel eyebrow="How it works" title="Three steps, all in your browser" />
@@ -52,7 +58,7 @@ function Index() {
       </section>
       <section id="pricing" className="mx-auto mt-28 max-w-6xl scroll-mt-24 px-5">
         <SectionLabel eyebrow="Pricing" title="Free for occasional use. Premium when you need more." />
-        <Plans />
+        <Plans onStart={startCompressing} />
         <DayPassCompare />
       </section>
       <section id="faq" className="mx-auto mt-28 max-w-6xl scroll-mt-24 px-5">

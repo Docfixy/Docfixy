@@ -3,7 +3,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { currentEnv } from "@/lib/stripe";
 import { getUsageStatus, recordCompression } from "@/utils/usage.functions";
-import { FREE_DAILY } from "@/lib/plans";
+import { isSubscriptionActive, type CompressionAllowance } from "@/lib/plans";
 
 export type Plan = "free" | "pass" | "premium";
 type Account = {
@@ -15,14 +15,13 @@ type Account = {
   sub: { status: string; current_period_end: string | null; cancel_at_period_end: boolean | null } | null;
   used: number;
   refresh: () => Promise<void>;
-  /** Records one compression server-side. Returns false when the free daily limit is reached. */
-  consume: () => Promise<boolean>;
+  consume: () => Promise<CompressionAllowance>;
 };
 
 const Ctx = createContext<Account | null>(null);
 const FALLBACK: Account = {
   ready: false, user: null, plan: "free", premium: false, passExpiresAt: null, sub: null, used: 0,
-  refresh: async () => {}, consume: async () => true,
+  refresh: async () => {}, consume: async () => "unavailable",
 };
 
 function deviceId() {
@@ -61,31 +60,47 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     refresh();
+    let authRefresh: ReturnType<typeof setTimeout> | undefined;
     const { data } = supabase.auth.onAuthStateChange((e) => {
       if (e === "SIGNED_IN" || e === "SIGNED_OUT" || e === "USER_UPDATED") {
         setReady(false);
-        refresh();
+        clearTimeout(authRefresh);
+        authRefresh = setTimeout(() => void refresh(), 0);
       }
     });
-    return () => data.subscription.unsubscribe();
+    return () => {
+      clearTimeout(authRefresh);
+      data.subscription.unsubscribe();
+    };
   }, [refresh]);
 
-  // Purchases in another tab must remove ads here without a page reload.
+  const signedIn = Boolean(user);
+  // Refresh limits on focus, and poll signed-in entitlements while visible.
   useEffect(() => {
-    if (!user) return;
     const onFocus = () => { void refresh(); };
     const onVisible = () => { if (document.visibilityState === "visible") void refresh(); };
-    const timer = setInterval(() => {
+    let dailyRefresh: ReturnType<typeof setTimeout>;
+    function scheduleDailyRefresh() {
+      const nextDay = new Date();
+      nextDay.setUTCHours(24, 0, 0, 500);
+      dailyRefresh = setTimeout(() => {
+        void refresh();
+        scheduleDailyRefresh();
+      }, nextDay.getTime() - Date.now());
+    }
+    scheduleDailyRefresh();
+    const timer = signedIn ? setInterval(() => {
       if (document.visibilityState === "visible") void refresh();
-    }, 15_000);
+    }, 15_000) : undefined;
     window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       clearInterval(timer);
+      clearTimeout(dailyRefresh);
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [user?.id, refresh]);
+  }, [signedIn, refresh]);
 
   // Re-check when a Day Pass runs out so access ends on time.
   const [, tick] = useState(0);
@@ -98,22 +113,21 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   }, [passExpiresAt, refresh]);
 
   const now = Date.now();
-  const subActive = !!sub && (["active", "trialing", "past_due"].includes(sub.status) || sub.status === "canceled") &&
-    (!sub.current_period_end || new Date(sub.current_period_end).getTime() > now) && !(sub.status === "canceled" && !sub.current_period_end);
+  const subActive = !!sub && isSubscriptionActive(sub.status, sub.current_period_end, now);
   const passActive = !!passExpiresAt && passExpiresAt.getTime() > now;
   const plan: Plan = subActive ? "premium" : passActive ? "pass" : "free";
   const premium = plan !== "free" || serverPremium;
 
-  const consume = useCallback(async () => {
-    if (premium) return true;
+  const consume = useCallback(async (): Promise<CompressionAllowance> => {
+    if (premium) return "allowed";
     try {
       const r = await recordCompression({ data: { deviceId: deviceId(), env: currentEnv() } });
       setUsed(r.used);
-      return r.allowed;
+      return r.decision;
     } catch {
-      return used < FREE_DAILY;
+      return "unavailable";
     }
-  }, [premium, used]);
+  }, [premium]);
 
   return <Ctx.Provider value={{ ready, user, plan, premium, passExpiresAt: passActive ? passExpiresAt : null, sub, used, refresh, consume }}>{children}</Ctx.Provider>;
 }

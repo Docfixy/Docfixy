@@ -1,6 +1,6 @@
-import { Link } from "@tanstack/react-router";
 import { Check, Upload, SlidersHorizontal, Download } from "lucide-react";
 import { BuyButton } from "@/components/Checkout";
+import { BATCH_FREE, BATCH_PREMIUM } from "@/lib/plans";
 
 export function Steps() {
   const s = [
@@ -24,22 +24,22 @@ export function Steps() {
   );
 }
 
-export function Plans() {
-  const free = ["3 compressions per day", "Up to 20 MB per PDF", "Target-size compression", "No account needed"];
-  const pro = ["Up to 200 MB per PDF", "Batch compression", "Smallest-file & custom settings", "Higher usage limits (fair use)", "Priority processing", "No ads"];
+export function Plans({ onStart }: { onStart: () => void }) {
+  const free = ["3 compressions per day", "Up to 20 MB per PDF", `Up to ${BATCH_FREE} PDFs per batch`, "Target-size compression", "No account needed"];
+  const pro = ["Up to 200 MB per PDF", `Up to ${BATCH_PREMIUM} PDFs per batch`, "No daily compression limit", "No ads"];
   return (
     <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
       <div className="rounded-xl border bg-card p-8">
         <h3 className="text-lg font-semibold">Free</h3>
         <p className="mt-2 font-display text-4xl font-bold">$0</p>
         <ul className="mt-6 space-y-3">{free.map((f) => <li key={f} className="flex gap-2"><Check className="h-5 w-5 text-primary" />{f}</li>)}</ul>
-        <Link to="/" className="mt-8 block rounded-xl border py-3 text-center font-semibold hover:bg-accent">Start compressing</Link>
+        <button type="button" onClick={onStart} className="mt-8 w-full rounded-xl border py-3 font-semibold hover:bg-accent">Start compressing</button>
       </div>
       <div className="rounded-xl border bg-card p-8">
         <h3 className="text-lg font-semibold">24-hour pass</h3>
         <p className="mt-2 font-display text-4xl font-bold">$1.99<span className="text-base font-normal text-muted-foreground"> once</span></p>
         <ul className="mt-6 space-y-3">{["All Premium features for 24 hours", "One-time payment", "No subscription to cancel"].map((f) => <li key={f} className="flex gap-2"><Check className="h-5 w-5 text-primary" />{f}</li>)}</ul>
-        <p className="mt-6 text-xs text-muted-foreground">Expires exactly 24 hours after purchase. A live countdown shows the time left.</p>
+        <p className="mt-6 text-xs text-muted-foreground">A pass gives you 24 hours of access. Buying another adds 24 hours to an active pass.</p>
         <BuyButton priceId="day_pass_once" className="mt-3 w-full rounded-xl border py-3 font-semibold hover:bg-accent disabled:opacity-60">Get 24-hour pass</BuyButton>
       </div>
       <div className="relative rounded-xl border-2 border-primary bg-card p-8 shadow-[var(--shadow-card)]">
@@ -55,11 +55,11 @@ export function Plans() {
 
 export const FAQS: [string, string][] = [
   ["Is my PDF uploaded to your servers?", "No. Your PDF is read and compressed entirely inside your browser. It never leaves your device."],
-  ["Can you guarantee my file will reach the target size?", "No, and we won't pretend to. If a PDF can't reach your target while staying readable, we tell you and show the smallest readable size we could reach."],
+  ["Can you guarantee my file will reach the target size?", "Results depend on the original PDF and the settings you choose. If the result is still over your limit, DocFixy shows its actual size so you can choose whether to try stronger compression."],
   ["Why didn't my PDF shrink much?", "Some PDFs — especially already-compressed scans or text-only documents — are already small for their content. In that case we let you know instead of giving you a worse file."],
-  ["Will the text still be selectable?", "Yes, in most cases. Each page is rebuilt as an optimized image with a hidden text layer on top, so text stays selectable and searchable for applicant tracking systems. After compressing, we show an ATS-safe check so you can confirm."],
-  ["How many free compressions do I get?", "Three successful compressions per day, up to 20 MB each. No account needed."],
-  ["What does Premium include?", "Files up to 200 MB, batch compression, advanced settings and higher limits for $5.99/month. Cancel anytime."],
+  ["Will the text still be selectable?", "By default, DocFixy keeps the original PDF structure, including existing text. Optional stronger compression turns pages into images and can affect selectable text, links and form fields. Review the result before submitting it."],
+  ["How many free compressions do I get?", `Three successful compressions per day, up to 20 MB each. You can queue up to ${BATCH_FREE} PDFs in one batch. No account needed.`],
+  ["What does Premium include?", `Files up to 200 MB, up to ${BATCH_PREMIUM} PDFs per batch, advanced settings and higher limits for $5.99/month. Cancel anytime.`],
 ];
 
 export function Faq() {
@@ -90,7 +90,7 @@ export function DayPassCompare() {
                 ["Access", "All Premium features for 24 hours", "All Premium features, every day"],
                 ["Includes", "200 MB files, batch + ZIP, strong & custom settings", "200 MB files, batch + ZIP, strong & custom settings"],
                 ["Billing", "One-time payment, no renewal", "Renews monthly, cancel anytime"],
-                ["Ends", "Exactly 24 hours after purchase", "When you cancel"],
+                ["Ends", "24 hours after purchase or when an extended pass expires", "At the end of your paid period after cancellation"],
               ].map(([k, a, b]) => (
                 <tr key={k}><th className="p-4 font-semibold">{k}</th><td className="p-4">{a}</td><td className="p-4">{b}</td></tr>
               ))}

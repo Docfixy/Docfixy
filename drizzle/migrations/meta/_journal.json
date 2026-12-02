@@ -8,6 +8,20 @@
       "when": 1794258325892,
       "tag": "0000_payments_entitlements_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796191200001,
+      "tag": "0001_atomic_usage_limits",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796191200002,
+      "tag": "0002_payment_entitlement_consistency",
+      "breakpoints": true
     }
   ]
 }

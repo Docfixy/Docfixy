@@ -192,3 +192,7 @@
   transition: transform 220ms ease, box-shadow 220ms ease;
   &:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
 }
+
+.ad-slot:has(.adsbygoogle[data-ad-status="unfilled"]) {
+  display: none;
+}

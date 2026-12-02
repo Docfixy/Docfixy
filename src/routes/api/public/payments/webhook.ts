@@ -1,85 +1,75 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { type StripeEnv, verifyWebhook } from "@/lib/stripe.server";
-import { passExpiry } from "@/lib/plans";
+import type Stripe from "stripe";
+import { createStripeClient, type StripeEnv, verifyWebhook, WebhookRequestError } from "@/lib/stripe.server";
 
-async function admin() {
+async function syncSubscription(snapshot: Stripe.Subscription, env: StripeEnv) {
+  const userId = snapshot.metadata?.["userId"];
+  if (!userId) return;
+  // Stripe may deliver events out of order. Read the current subscription and
+  // let the database reject a read that started before one already saved.
+  const syncStartedAt = new Date().toISOString();
+  const stripe = createStripeClient(env);
+  const sub = await stripe.subscriptions.retrieve(snapshot.id);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return supabaseAdmin;
+  const item = sub.items.data[0];
+  const periodStart = item?.current_period_start;
+  const periodEnd = item?.current_period_end;
+  const price = item?.price;
+  const product = price?.product;
+  const { error } = await supabaseAdmin.rpc("sync_paid_subscription", {
+    _user_id: userId,
+    _stripe_subscription_id: sub.id,
+    _stripe_customer_id: typeof sub.customer === "string" ? sub.customer : sub.customer.id,
+    _product_id: typeof product === "string" ? product : product?.id ?? "",
+    _price_id: price?.lookup_key || price?.metadata?.["lovable_external_id"] || price?.id || "",
+    _status: sub.status,
+    _current_period_start: periodStart ? new Date(periodStart * 1000).toISOString() : null,
+    _current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
+    _cancel_at_period_end: sub.cancel_at_period_end,
+    _environment: env,
+    _sync_started_at: syncStartedAt,
+  });
+  if (error) throw error;
 }
 
-const priceKey = (price: any) => price?.lookup_key || price?.metadata?.lovable_external_id || price?.id;
-
-async function upsertSubscription(sub: any, env: StripeEnv) {
-  const userId = sub.metadata?.userId;
-  if (!userId) return console.error("No userId in subscription metadata");
-  const item = sub.items?.data?.[0];
-  const ps = item?.current_period_start ?? sub.current_period_start;
-  const pe = item?.current_period_end ?? sub.current_period_end;
-  const db = await admin();
-  await db.from("subscriptions").upsert({
-    user_id: userId,
-    stripe_subscription_id: sub.id,
-    stripe_customer_id: typeof sub.customer === "string" ? sub.customer : sub.customer?.id,
-    product_id: typeof item?.price?.product === "string" ? item.price.product : item?.price?.product?.id ?? "",
-    price_id: priceKey(item?.price) ?? "",
-    status: sub.status,
-    current_period_start: ps ? new Date(ps * 1000).toISOString() : null,
-    current_period_end: pe ? new Date(pe * 1000).toISOString() : null,
-    cancel_at_period_end: sub.cancel_at_period_end || false,
-    environment: env,
-    updated_at: new Date().toISOString(),
-  }, { onConflict: "stripe_subscription_id" });
+async function grantDayPass(session: Stripe.Checkout.Session, env: StripeEnv) {
+  const userId = session.metadata?.["userId"];
+  if (session.mode !== "payment" || session.metadata?.["priceId"] !== "day_pass_once" || !userId) return;
+  if (session.payment_status !== "paid" && session.payment_status !== "no_payment_required") return;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { error } = await supabaseAdmin.rpc("grant_paid_day_pass", {
+    _user_id: userId,
+    _stripe_session_id: session.id,
+    _environment: env,
+  });
+  if (error) throw error;
 }
 
-// Grants a Day Pass. Idempotent per checkout session; stacks on top of an active pass.
-async function grantDayPass(session: any, env: StripeEnv) {
-  const userId = session.metadata?.userId;
-  if (session.mode !== "payment" || session.metadata?.priceId !== "day_pass_once" || !userId) return;
-  const db = await admin();
-  const { data: latest } = await db.from("day_passes").select("expires_at").eq("user_id", userId).eq("environment", env)
-    .order("expires_at", { ascending: false }).limit(1).maybeSingle();
-  const now = new Date();
-  const expires = passExpiry(now, latest?.expires_at ? new Date(latest.expires_at) : null);
-  await db.from("day_passes").upsert({
-    user_id: userId, stripe_session_id: session.id, starts_at: now.toISOString(), expires_at: expires.toISOString(), environment: env,
-  }, { onConflict: "stripe_session_id", ignoreDuplicates: true });
-}
-
-async function handle(req: Request, env: StripeEnv) {
-  const event = await verifyWebhook(req, env);
-  const obj = event.data.object;
-  switch (event.type) {
-    case "customer.subscription.created":
-    case "customer.subscription.updated":
-    case "customer.subscription.deleted":
-      await upsertSubscription(obj, env);
-      break;
-    case "checkout.session.completed":
-      if (obj.payment_status !== "unpaid") await grantDayPass(obj, env);
-      break;
-    case "checkout.session.async_payment_succeeded":
-      await grantDayPass(obj, env);
-      break;
-    default:
-      console.log("Unhandled event:", event.type);
+export async function handlePaymentWebhook(request: Request) {
+  const env = new URL(request.url).searchParams.get("env");
+  if (env !== "sandbox" && env !== "live") return new Response("Invalid environment", { status: 400 });
+  try {
+    const event = await verifyWebhook(request, env);
+    switch (event.type) {
+      case "customer.subscription.created":
+      case "customer.subscription.updated":
+      case "customer.subscription.deleted":
+        await syncSubscription(event.data.object, env);
+        break;
+      case "checkout.session.completed":
+      case "checkout.session.async_payment_succeeded":
+        await grantDayPass(event.data.object, env);
+        break;
+    }
+    return Response.json({ received: true });
+  } catch (error) {
+    if (error instanceof WebhookRequestError) return new Response(error.message, { status: 400 });
+    console.error("Payment webhook processing failed:", error);
+    return new Response("Payment webhook processing failed", { status: 503 });
   }
 }
 
 export const Route = createFileRoute("/api/public/payments/webhook")({
   staticData: { sitemap: false },
-  server: {
-    handlers: {
-      POST: async ({ request }) => {
-        const rawEnv = new URL(request.url).searchParams.get("env");
-        if (rawEnv !== "sandbox" && rawEnv !== "live") return Response.json({ received: true, ignored: "invalid env" });
-        try {
-          await handle(request, rawEnv);
-          return Response.json({ received: true });
-        } catch (e) {
-          console.error("Webhook error:", e);
-          return new Response("Webhook error", { status: 400 });
-        }
-      },
-    },
-  },
+  server: { handlers: { POST: ({ request }) => handlePaymentWebhook(request) } },
 });

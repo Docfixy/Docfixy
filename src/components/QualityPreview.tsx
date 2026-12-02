@@ -7,16 +7,28 @@ export function QualityPreview({ original, compressed }: { original: File; compr
   const [pages, setPages] = useState(1);
   const [zoom, setZoom] = useState(1.5);
   const [imgs, setImgs] = useState<{ a: string; b: string } | null>(null);
+  const [previewFailed, setPreviewFailed] = useState(false);
   const [pos, setPos] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
-    let live = true;
+    const controller = new AbortController();
+    const { signal } = controller;
     setImgs(null);
+    setPreviewFailed(false);
     (async () => {
-      const [a, b] = await Promise.all([renderPreview(await original.arrayBuffer(), page), renderPreview(compressed, page)]);
-      if (live) { setImgs({ a: a.url, b: b.url }); setPages(a.pages); }
-    })().catch(console.error);
-    return () => { live = false; };
+      const originalBytes = await original.arrayBuffer();
+      const [a, b] = await Promise.all([
+        renderPreview(originalBytes, page, undefined, signal),
+        renderPreview(compressed, page, undefined, signal),
+      ]);
+      if (!signal.aborted) {
+        setImgs({ a: a.url, b: b.url });
+        setPages(a.pages);
+      }
+    })().catch(() => {
+      if (!signal.aborted) setPreviewFailed(true);
+    });
+    return () => controller.abort();
   }, [original, compressed, page]);
 
   const style = { transform: `scale(${zoom})`, transformOrigin: `${pos.x}% ${pos.y}%` };
@@ -46,7 +58,7 @@ export function QualityPreview({ original, compressed }: { original: File; compr
             <p className="mb-1 text-xs font-medium text-muted-foreground">{l}</p>
             <div onMouseMove={onMove} className="aspect-[3/4] overflow-hidden rounded-lg border bg-card">
               {imgs ? <img src={i ? imgs.b : imgs.a} alt={`${l} page ${page}`} style={style} className="h-full w-full object-contain" /> :
-                <div className="grid h-full place-items-center text-xs text-muted-foreground">Rendering…</div>}
+                <div className="grid h-full place-items-center text-xs text-muted-foreground">{previewFailed ? "Preview unavailable" : "Rendering…"}</div>}
             </div>
           </div>
         ))}
